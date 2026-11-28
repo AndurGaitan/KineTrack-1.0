@@ -11,6 +11,8 @@ import { ClosePatientModal } from '../components/ClosePatientModal';
 import { ActionSheet } from '../components/ActionSheet';
 import { PatientCarePanel } from '../components/PatientCarePanel';
 import { CareFrequencyCard } from '../components/CareFrequencyCard';
+import { AdmissionSeverityCard } from '../components/AdmissionSeverityCard';
+import { wasVentilated } from '../utils/admissionSeverity';
 import { isWardSector } from '../utils/careFrequency';
 import { EditIcon, BedDoubleIcon, ActivityIcon, WindIcon, DropletIcon, ChevronDownIcon, ChevronUpIcon, RepeatIcon, XCircleIcon, ClipboardPlusIcon, ClipboardListIcon, DumbbellIcon, ClipboardCheckIcon, BrainIcon, TrendingUpIcon, StethoscopeIcon, EyeIcon } from 'lucide-react';
 import { SupportType, ClosureReason, AirwayEventInput } from '../types';
@@ -263,6 +265,9 @@ export function PatientDetailPage() {
                 </div>}
             </div>}
         </Card>
+
+        {/* Se carga en terapia; en sala, si pasó por VMI o ya tiene datos. También en casos cerrados, para completarlos. */}
+        {(!isWardSector(sector) || wasVentilated(patient) || patient.admissionSeverity) && <AdmissionSeverityCard key={`gravedad-${patient.id}`} patient={patient} />}
 
         {isClosed && patient.closure && <Card className="bg-gray-50 border-gray-300">
             <div className="flex items-start gap-3">
