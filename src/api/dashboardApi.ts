@@ -1,8 +1,13 @@
 import { apiFetch } from './client';
-import type { DashboardSummary, WeaningTests } from '../types';
+import type { DashboardSummary, ExtubationCohort, WeaningTests } from '../types';
 
 export function getDashboardSummary(from: string, to: string) {
   return apiFetch<DashboardSummary>(`/api/dashboard/summary?from=${from}&to=${to}`);
+}
+
+/** Primera extubación programada de cada paciente, sin datos que lo identifiquen. */
+export function getExtubationCohort() {
+  return apiFetch<ExtubationCohort>('/api/dashboard/extubation-cohort');
 }
 
 /** `from` / `to`: fechas ISO completas (inicio y fin del rango en hora local). */
