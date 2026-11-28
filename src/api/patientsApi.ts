@@ -80,6 +80,10 @@ export function setCareFrequency(id: string, timesPerWeek: VisitsPerWeek | null)
   return apiFetch<Patient>(`/api/patients/${id}/care-frequency`, { method: 'POST', body: JSON.stringify({ timesPerWeek }) });
 }
 
+export function setAdmissionSeverity(id: string, input: { apacheII: number | null; sofa: number | null }) {
+  return apiFetch<Patient>(`/api/patients/${id}/admission-severity`, { method: 'POST', body: JSON.stringify(input) });
+}
+
 export function deletePatient(id: string) {
   return apiFetch<void>(`/api/patients/${id}`, { method: 'DELETE' });
 }

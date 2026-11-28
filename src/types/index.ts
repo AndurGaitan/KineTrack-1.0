@@ -133,6 +133,8 @@ export interface Patient {
   episodes: SupportEpisode[];
   /** Frecuencia de visita vigente (pacientes de sala). Sin dato = pendiente de evaluar. */
   careFrequency?: { timesPerWeek: VisitsPerWeek; setAt: string; setByName?: string };
+  /** Puntajes al ingreso informados por el equipo médico. Cada uno puede faltar. */
+  admissionSeverity?: { apacheII?: number; sofa?: number; recordedAt: string; recordedByName?: string };
 }
 export type VisitsPerWeek = 2 | 3 | 5;
 export interface ScoreRecord {

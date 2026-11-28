@@ -29,6 +29,7 @@ import { MrcAssessmentFormPage } from './pages/MrcAssessmentFormPage';
 import { GcsFormPage } from './pages/GcsFormPage';
 import { PaseDeGuardiaPage } from './pages/PaseDeGuardiaPage';
 import { PaseGeneralPage } from './pages/PaseGeneralPage';
+import { AdmissionSeverityPage } from './pages/coordinator/AdmissionSeverityPage';
 import { CoordinatorDashboardPage } from './pages/coordinator/CoordinatorDashboardPage';
 import { SectorsAdminPage } from './pages/coordinator/SectorsAdminPage';
 import { ProtocolsAdminPage } from './pages/coordinator/ProtocolsAdminPage';
@@ -213,6 +214,9 @@ function AppRoutes() {
           </ProtectedRoute>} />
       <Route path="/coordinator/calidad-sombra" element={<ProtectedRoute requireCoordinador>
             <QualityShadowPage />
+          </ProtectedRoute>} />
+      <Route path="/coordinator/gravedad" element={<ProtectedRoute requireCoordinador>
+            <AdmissionSeverityPage />
           </ProtectedRoute>} />
       <Route path="/coordinator/sectors" element={<ProtectedRoute requireCoordinador>
             <SectorsAdminPage />

@@ -71,6 +71,7 @@ interface AppContextType extends AppState {
   refreshSectors: () => Promise<void>;
   setCareFrequency: (patientId: string, timesPerWeek: VisitsPerWeek | null) => Promise<boolean>;
   refreshPatients: () => Promise<boolean>;
+  setAdmissionSeverity: (patientId: string, input: { apacheII: number | null; sofa: number | null }) => Promise<boolean>;
   getActiveEpisode: (patientId: string) => any;
   getPatientEpisodes: (patientId: string) => any[];
   addScore: (score: Omit<ScoreRecord, 'id' | 'timestamp'>) => Promise<boolean>;
@@ -394,6 +395,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return true;
     } catch (error) {
       reportError('actualizar la lista de pacientes', error);
+      return false;
+    }
+  };
+
+  const setAdmissionSeverity = async (patientId: string, input: { apacheII: number | null; sofa: number | null }) => {
+    try {
+      const patient = await patientsApi.setAdmissionSeverity(patientId, input);
+      setState((prev) => ({ ...prev, patients: prev.patients.map((p) => (p.id === patientId ? patient : p)) }));
+      return true;
+    } catch (error) {
+      reportError('guardar la gravedad al ingreso', error);
       return false;
     }
   };
@@ -792,6 +804,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         refreshSectors,
         setCareFrequency,
         refreshPatients,
+        setAdmissionSeverity,
         getActiveEpisode,
         getPatientEpisodes,
         addScore,
