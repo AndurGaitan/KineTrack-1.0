@@ -722,3 +722,23 @@ export interface DashboardSummary {
     };
   };
 }
+
+/** Comparación éxito / fracaso de la extubación (reintubación dentro de las 48 h). */
+export type CohortGroup = 'exito' | 'fracaso' | 'fallecido' | 'sin-seguimiento' | 'pendiente';
+export interface CohortRow {
+  group: CohortGroup;
+  age: number | null;
+  sex: 'male' | 'female' | null;
+  apacheII: number | null;
+  sofa: number | null;
+  vmiDays: number;
+  failedSbtBefore: number;
+  hoursToReintubation: number | null;
+  closureReason: ClosureReason | null;
+}
+export interface ExtubationCohort {
+  rows: CohortRow[];
+  ventilatedPatients: number;
+  withoutRecordedExtubation: number;
+  onlyAccidental: number;
+}

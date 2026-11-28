@@ -9,6 +9,7 @@ const tabs = [
   { path: '/coordinator/protocols', label: 'Protocolos' },
   { path: '/coordinator/casos', label: 'Casos' },
   { path: '/coordinator/gravedad', label: 'Gravedad' },
+  { path: '/coordinator/reintubacion', label: 'Reintubación' },
   { path: '/coordinator/pruebas-ventilacion', label: 'Pruebas' },
   { path: '/coordinator/biblioteca', label: 'Biblioteca' },
   { path: '/coordinator/users', label: 'Usuarios' },
