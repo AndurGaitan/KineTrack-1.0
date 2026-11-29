@@ -83,6 +83,7 @@ export function PatientDetailPage() {
   }>();
   const navigate = useNavigate();
   const {
+    user,
     patients,
     sectors,
     getPatientVMIRecords,
@@ -266,8 +267,8 @@ export function PatientDetailPage() {
             </div>}
         </Card>
 
-        {/* Se carga en terapia; en sala, si pasó por VMI o ya tiene datos. También en casos cerrados, para completarlos. */}
-        {(!isWardSector(sector) || wasVentilated(patient) || patient.admissionSeverity) && <AdmissionSeverityCard key={`gravedad-${patient.id}`} patient={patient} />}
+        {/* Solo coordinación. En sala, si pasó por VMI o ya tiene datos; también en casos cerrados, para completarlos. */}
+        {user?.role === 'coordinador' && (!isWardSector(sector) || wasVentilated(patient) || patient.admissionSeverity) && <AdmissionSeverityCard key={`gravedad-${patient.id}`} patient={patient} />}
 
         {isClosed && patient.closure && <Card className="bg-gray-50 border-gray-300">
             <div className="flex items-start gap-3">
