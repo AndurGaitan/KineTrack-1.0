@@ -7,7 +7,9 @@ import { Input } from '../../components/ui/Input';
 import { CoordinatorNav } from '../../components/CoordinatorNav';
 import { useApp } from '../../contexts/AppContext';
 import * as authApi from '../../api/authApi';
-import { User } from '../../types';
+import { User, UserRole } from '../../types';
+import { ChoiceChips } from '../../components/ChoiceChips';
+import { roleLabels } from '../../utils/interconsults';
 import { attempt, notifyError, notifySuccess } from '../../utils/notify';
 
 interface IssuedCredential {
@@ -22,7 +24,7 @@ export function UsersAdminPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '' });
+  const [form, setForm] = useState<{ name: string; email: string; role: UserRole }>({ name: '', email: '', role: 'kinesiologo' });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [credential, setCredential] = useState<IssuedCredential | null>(null);
@@ -67,10 +69,10 @@ export function UsersAdminPage() {
     setError(null);
     setSubmitting(true);
     try {
-      const { user, temporaryPassword } = await authApi.createUser({ name: form.name, email: form.email });
+      const { user, temporaryPassword } = await authApi.createUser(form);
       showCredential({ name: user.name, email: user.email, temporaryPassword, reason: 'created' });
       notifySuccess('Usuario creado', user.name);
-      setForm({ name: '', email: '' });
+      setForm({ name: '', email: '', role: 'kinesiologo' });
       setShowForm(false);
       load();
     } catch (err) {
@@ -170,7 +172,19 @@ export function UsersAdminPage() {
               <h3 className="font-bold text-gray-900">Nuevo usuario</h3>
               <Input label="Nombre completo" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Nombre y apellido" required />
               <Input label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="nombre@ejemplo.com" required />
-              <p className="text-xs text-gray-500">Se crea como kinesiólogo con una contraseña temporal generada por el sistema. El rol se puede cambiar después.</p>
+              <ChoiceChips<UserRole>
+                label="Tipo de cuenta"
+                options={[
+                  { value: 'kinesiologo', label: 'Kinesiología', hint: 'Acceso a pacientes' },
+                  { value: 'enfermeria', label: 'Enfermería', hint: 'Solo interconsultas' },
+                ]}
+                value={form.role}
+                onChange={(role) => role && setForm({ ...form, role })}
+                columns={2}
+              />
+              <p className="text-xs text-gray-500">
+                Se crea con una contraseña temporal generada por el sistema. {form.role === 'enfermeria' ? 'Una cuenta de enfermería no cambia de tipo después.' : 'La coordinación se asigna después.'}
+              </p>
               {error && <p className="text-sm text-red-600">{error}</p>}
               <div className="flex gap-2">
                 <Button type="submit" disabled={submitting || !form.name.trim() || !form.email.trim()}>
@@ -206,11 +220,13 @@ export function UsersAdminPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge className={u.role === 'coordinador' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-700'}>
-                      {u.role === 'coordinador' ? 'Coordinador' : 'Kinesiólogo'}
+                      {roleLabels[u.role]}
                     </Badge>
-                    <button onClick={() => toggleRole(u)} className="text-xs px-3 py-2 rounded-lg border border-gray-300 text-gray-600 font-semibold">
-                      {u.role === 'coordinador' ? 'Quitar coordinación' : 'Hacer coordinador'}
-                    </button>
+                    {u.role !== 'enfermeria' && (
+                      <button onClick={() => toggleRole(u)} className="text-xs px-3 py-2 rounded-lg border border-gray-300 text-gray-600 font-semibold">
+                        {u.role === 'coordinador' ? 'Quitar coordinación' : 'Hacer coordinador'}
+                      </button>
+                    )}
                     <button onClick={() => handleReset(u)} className="text-xs px-3 py-2 rounded-lg border border-gray-300 text-gray-600 font-semibold">
                       Restablecer contraseña
                     </button>

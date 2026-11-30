@@ -1,4 +1,4 @@
-export type UserRole = 'kinesiologo' | 'coordinador';
+export type UserRole = 'kinesiologo' | 'coordinador' | 'enfermeria';
 export interface User {
   id: string;
   name: string;
@@ -741,4 +741,39 @@ export interface ExtubationCohort {
   ventilatedPatients: number;
   withoutRecordedExtubation: number;
   onlyAccidental: number;
+}
+
+/** Pedido de interconsulta kinésica para un paciente de sala. */
+export type InterconsultRequestType = 'ktr' | 'ktm' | 'ambas';
+export type InterconsultStatus = 'pendiente' | 'tomada' | 'atendida' | 'no-corresponde' | 'anulada';
+export interface Interconsult {
+  id: string;
+  patientName: string;
+  sectorId: string;
+  sectorName: string;
+  bedId: string;
+  bedLabel: string;
+  requestType: InterconsultRequestType;
+  note?: string;
+  status: InterconsultStatus;
+  createdAt: string;
+  createdByName: string;
+  createdByMe: boolean;
+  takenAt?: string;
+  takenByName?: string;
+  takenByMe: boolean;
+  closedAt?: string;
+  closedByName?: string;
+  closeReason?: string;
+  patientId?: string;
+}
+export interface InterconsultRoomSector {
+  id: string;
+  name: string;
+  beds: { id: string; label: string }[];
+}
+export interface WardTeamMember {
+  id: string;
+  name: string;
+  selected: boolean;
 }

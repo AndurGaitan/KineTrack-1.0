@@ -42,6 +42,9 @@ import { StagePage } from './pages/coordinator/StagePage';
 import { QualityShadowPage } from './pages/coordinator/QualityShadowPage';
 import { ProtocolLibraryPage } from './pages/coordinator/ProtocolLibraryPage';
 import { UpdateNotice } from './components/UpdateNotice';
+import { NursingPage } from './pages/NursingPage';
+import { InterconsultsPage } from './pages/InterconsultsPage';
+import { InterconsultsProvider } from './contexts/InterconsultsContext';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Toaster } from './components/Toaster';
 
@@ -54,10 +57,12 @@ const ClinicalCasesPage = lazy(() => import('./pages/coordinator/ClinicalCasesPa
 
 function ProtectedRoute({
   children,
-  requireCoordinador = false
+  requireCoordinador = false,
+  allowNursing = false
 }: {
   children: React.ReactNode;
   requireCoordinador?: boolean;
+  allowNursing?: boolean;
 }) {
   const {
     user,
@@ -67,6 +72,10 @@ function ProtectedRoute({
     return <div className="min-h-screen flex items-center justify-center text-gray-500">Cargando...</div>;
   }
   if (!user) return <Navigate to="/" replace />;
+  // Enfermería tiene su pantalla de interconsultas y su perfil, sin la barra de navegación.
+  if (user.role === 'enfermeria') {
+    return allowNursing ? <>{children}</> : <Navigate to="/enfermeria" replace />;
+  }
   if (requireCoordinador && user.role !== 'coordinador') {
     return <>
         <div className="min-h-screen flex items-center justify-center p-4">
@@ -100,7 +109,13 @@ function AppRoutes() {
       <Route path="/dashboard" element={<ProtectedRoute>
             <DashboardPage />
           </ProtectedRoute>} />
-      <Route path="/profile" element={<ProtectedRoute>
+      <Route path="/enfermeria" element={<ProtectedRoute allowNursing>
+            <NursingPage />
+          </ProtectedRoute>} />
+      <Route path="/interconsultas" element={<ProtectedRoute>
+            <InterconsultsPage />
+          </ProtectedRoute>} />
+      <Route path="/profile" element={<ProtectedRoute allowNursing>
             <ProfilePage />
           </ProtectedRoute>} />
       <Route path="/closed-patients" element={<ProtectedRoute>
@@ -243,10 +258,12 @@ export function App() {
   return <BrowserRouter>
       <ErrorBoundary>
         <AppProvider>
-          <ScrollToTop />
-          <AppRoutes />
-          <UpdateNotice />
-        <Toaster />
+          <InterconsultsProvider>
+            <ScrollToTop />
+            <AppRoutes />
+            <UpdateNotice />
+            <Toaster />
+          </InterconsultsProvider>
         </AppProvider>
       </ErrorBoundary>
     </BrowserRouter>;
