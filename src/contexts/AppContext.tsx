@@ -56,7 +56,7 @@ interface AppContextType extends AppState {
   updateProfile: (name: string) => Promise<void>;
   addPatient: (
     patient: Omit<Patient, 'id' | 'createdAt' | 'status' | 'episodes'> & { admissionDate?: string }
-  ) => Promise<boolean>;
+  ) => Promise<Patient | false>;
   updatePatient: (id: string, patient: Partial<Patient> & { supportStartAt?: string }) => Promise<boolean>;
   deletePatient: (id: string) => Promise<boolean>;
   closePatient: (id: string, closure: PatientClosure) => Promise<boolean>;
@@ -162,6 +162,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // every login was the single biggest slowdown in the app (~130 concurrent
   // requests with the patient counts this service already has).
   const loadWorkspace = async (user: User) => {
+    // Enfermería no tiene acceso a datos clínicos: no se pide ninguno.
+    if (user.role === 'enfermeria') {
+      setState({ ...initialState, user });
+      return;
+    }
     const [sectors, patients] = await Promise.all([
       sectorsApi.listSectors(),
       patientsApi.listPatients({ includeInactive: true }),
@@ -274,7 +279,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         admissionDate: patientData.admissionDate,
       });
       setState((prev) => ({ ...prev, patients: [...prev.patients, patient] }));
-      return true;
+      return patient;
     } catch (error) {
       reportError('crear el paciente', error);
       return false;

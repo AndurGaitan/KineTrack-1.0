@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Badge } from '../components/ui/Badge';
 import * as authApi from '../api/authApi';
+import { roleLabels } from '../utils/interconsults';
 import { LogOutIcon } from 'lucide-react';
 import { useFormRetry } from '../hooks/useRetry';
 import { dismissRetry, notifySuccess, offerRetry } from '../utils/notify';
@@ -74,7 +75,7 @@ export function ProfilePage() {
         <Card>
           <div className="flex items-center gap-2 mb-4">
             <Badge className={user.role === 'coordinador' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-700'}>
-              {user.role === 'coordinador' ? 'Coordinador' : 'Kinesiólogo'}
+              {roleLabels[user.role]}
             </Badge>
           </div>
 

@@ -66,7 +66,8 @@ export function SchedulePage() {
 
   useEffect(load, [year, month]);
   useEffect(() => {
-    if (isCoordinador) authApi.listUsers().then(setUsers);
+    // Enfermería no integra el cronograma kinésico.
+    if (isCoordinador) authApi.listUsers().then((all) => setUsers(all.filter((u) => u.role !== 'enfermeria')));
   }, [isCoordinador]);
 
   const assignmentsByDay = useMemo(() => {
