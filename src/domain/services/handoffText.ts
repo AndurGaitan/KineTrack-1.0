@@ -33,6 +33,7 @@ export interface HandoffInput {
   vmiOff?: { days: number; endedAt: string };
   /** Estado + aspiraciones + proceso de decanulación del período, si el soporte actual es traqueostomía. */
   trach?: TrachNarrativeInput;
+  decannulation?: string;
   airwayEvents?: AirwayEvent[];
   episodeChanges?: SupportEpisode[];
   spontaneousVentilation?: SpontaneousVentilationNarrativeInput;

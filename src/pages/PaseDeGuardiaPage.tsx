@@ -65,7 +65,7 @@ export function PaseDeGuardiaPage() {
     Promise.all([
       prestacionesApi.listPrestaciones({ patientId: patient.id, from, to }),
       mrcApi.listMrcAssessments(patient.id),
-      patient.supportType === 'traqueostomia' ? trachApi.getTrachOverview([patient.id]) : Promise.resolve(undefined),
+      patient.airwayType === 'traqueostomia' || patient.supportType === 'traqueostomia' ? trachApi.getTrachOverview([patient.id]) : Promise.resolve(undefined),
       airwayEventsApi.listAirwayEvents({ patientIds: [patient.id], from, to }),
       gcsApi.listGcsAssessments({ patientId: patient.id, from, to }),
     ])
@@ -121,6 +121,7 @@ export function PaseDeGuardiaPage() {
       mrcAssessment: activity?.mrcAssessment,
       gcsAssessment: activity?.gcsAssessment,
       trach: activity?.trach,
+      decannulation: activity?.decannulation,
       daysSinceNiv: activity?.daysSinceNiv,
       vmiOff: activity?.vmiOff,
       airwayEvents: activity?.airwayEvents,

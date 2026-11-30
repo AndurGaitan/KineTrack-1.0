@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import { hasTrachCannula } from '../utils/airway';
 import { useApp } from '../contexts/AppContext';
 import { SaveButton } from './ui/SaveButton';
 import { useFormRetry } from '../hooks/useRetry';
@@ -44,7 +45,7 @@ export function OxygenForm({ patient, onDone, justSaved = false }: { patient: Pa
   const activeEpisode = getActiveEpisode(patient.id);
   const last = getPatientOxygenRecords(patient.id, activeEpisode?.id)[0];
   const [saving, setSaving] = useState(false);
-  const isTrach = patient.airwayType === 'traqueostomia';
+  const isTrach = hasTrachCannula(patient);
   const [device, setDevice] = useState<OxygenDeviceType | ''>(last?.device ?? (isTrach ? 'filtro-hme-o2' : ''));
   // El filtro HME y el tubo en T son de la traqueostomía: van primero con ella y no se ofrecen sin ella.
   const deviceOptions = isTrach

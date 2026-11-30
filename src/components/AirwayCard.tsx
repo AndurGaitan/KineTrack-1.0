@@ -5,10 +5,11 @@ import { toLocalDateTimeInputValue } from '../utils/dateInput';
 import { confirmSave } from '../utils/notify';
 import type { AirwayType, Patient } from '../types';
 
-const OPTIONS: { value: AirwayType; label: string }[] = [
-  { value: 'tot', label: 'Tubo orotraqueal' },
-  { value: 'traqueostomia', label: 'Traqueostomía' },
-];
+type Option = { value: AirwayType | null; label: string };
+const TRACH: Option = { value: 'traqueostomia', label: 'Traqueostomía' };
+const VENTILATED: Option[] = [{ value: 'tot', label: 'Tubo orotraqueal' }, TRACH];
+/** Sin VMI no hay tubo orotraqueal: solo importa si tiene o no traqueostomía. */
+const NOT_VENTILATED: Option[] = [{ value: null, label: 'Sin traqueostomía' }, TRACH];
 
 const chip = (active: boolean) =>
   `flex-1 px-3 py-3 rounded-xl text-sm font-semibold border transition-colors ${
@@ -35,7 +36,13 @@ export function AirwayCard({ patient }: { patient: Patient }) {
     void confirmSave(() => updatePatient(patient.id, { tracheostomyDate }), 'Fecha de traqueostomía guardada', patient.alias);
   };
 
-  const label = OPTIONS.find((o) => o.value === patient.airwayType)?.label ?? 'Sin indicar';
+  const decannulated = patient.airwayType === 'traqueostomia' && !!patient.decannulatedAt;
+  const ventilated = patient.supportType === 'imv';
+  const options = ventilated ? VENTILATED : NOT_VENTILATED;
+  const selected = options.find((o) => o.value === (patient.airwayType ?? null)) ?? (ventilated ? undefined : options[0]);
+  const label = decannulated
+    ? `Decanulado el ${new Date(patient.decannulatedAt!).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })}`
+    : (selected?.label ?? 'Sin indicar');
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100">
@@ -43,20 +50,26 @@ export function AirwayCard({ patient }: { patient: Patient }) {
         <span className="text-sm text-gray-500">Vía aérea</span>
         <span className="text-base font-semibold text-gray-900 flex items-center gap-1">
           {label}
-          {patient.airwayType === 'traqueostomia' && dayNumber !== undefined && dayNumber > 0 && <span className="font-normal text-gray-500"> · día {dayNumber}</span>}
+          {!decannulated && patient.airwayType === 'traqueostomia' && dayNumber !== undefined && dayNumber > 0 && <span className="font-normal text-gray-500"> · día {dayNumber}</span>}
           <ChevronRightIcon className={`w-4 h-4 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
         </span>
       </button>
       {open && (
         <div className="px-5 pb-5 space-y-3 border-t border-gray-100 pt-4">
           <div className="flex gap-2">
-            {OPTIONS.map((o) => (
-              <button key={o.value} type="button" onClick={() => patient.airwayType !== o.value && void confirmSave(() => updatePatient(patient.id, { airwayType: o.value }), `Vía aérea: ${o.label}`, patient.alias)} className={chip(patient.airwayType === o.value)}>
+            {options.map((o) => (
+              <button
+                key={o.label}
+                type="button"
+                onClick={() => (decannulated || selected?.value !== o.value) && void confirmSave(() => updatePatient(patient.id, { airwayType: o.value }), `Vía aérea: ${o.label}`, patient.alias)}
+                className={chip(!decannulated && selected?.value === o.value)}
+              >
                 {o.label}
               </button>
             ))}
           </div>
-          {patient.airwayType === 'traqueostomia' && (
+          {decannulated && <p className="text-xs text-gray-600">Si volvió a tener cánula de traqueostomía, tocá "Traqueostomía".</p>}
+          {!decannulated && patient.airwayType === 'traqueostomia' && (
             <label className="block text-xs text-gray-600">
               Fecha de la traqueostomía (opcional)
               <input

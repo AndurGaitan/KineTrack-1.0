@@ -3,6 +3,7 @@
  * (https://www.glasgowcomascale.org/, © Sir Graham Teasdale 2015), en su versión en español.
  * Donde la traducción publicada se aparta del original en inglés (M6, M5 y M4) se sigue el original.
  */
+import { hasTrachCannula } from './airway';
 import type { GcsAssessment, GcsFactor, GcsValue, Patient } from '../types';
 
 export type GcsComponentKey = 'eye' | 'verbal' | 'motor';
@@ -125,7 +126,7 @@ export function gcsHandoffParts(a: GcsAssessment): string[] {
  * `intubado`: en VMI sin traqueostomía, así que la respuesta verbal no se puede evaluar.
  */
 export function gcsAirwayAt(patient: Patient, at: Date): 'intubado' | 'traqueostomizado' | undefined {
-  const trach = patient.airwayType === 'traqueostomia' && !(patient.tracheostomyDate && new Date(patient.tracheostomyDate) > at);
+  const trach = hasTrachCannula(patient, at) && !(patient.tracheostomyDate && new Date(patient.tracheostomyDate) > at);
   if (trach) return 'traqueostomizado';
   const episode = patient.episodes
     .filter((e) => new Date(e.startAt) <= at && (!e.endAt || new Date(e.endAt) >= at))

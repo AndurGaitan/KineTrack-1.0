@@ -58,7 +58,9 @@ export function PaseGeneralPage() {
     if (!user) return;
     setLoading(true);
     setError(null);
-    const trachIds = patients.filter((p) => p.status === 'active' && p.supportType === 'traqueostomia').map((p) => p.id);
+    const trachIds = patients
+      .filter((p) => p.status === 'active' && (p.airwayType === 'traqueostomia' || p.supportType === 'traqueostomia'))
+      .map((p) => p.id);
     const from = period.from.toISOString();
     const to = period.to.toISOString();
     Promise.all([

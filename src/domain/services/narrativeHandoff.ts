@@ -29,6 +29,7 @@ import {
   narrateSpontaneousVentilation,
   narrateSupport,
 } from './clinicalNarrative';
+import { recentlyDecannulated } from '../../utils/airway';
 
 export interface NarrativeHandoffInput {
   patient: Patient;
@@ -40,6 +41,7 @@ export interface NarrativeHandoffInput {
   mrcAssessment?: MrcAssessment;
   gcsAssessment?: GcsAssessment;
   trach?: TrachNarrativeInput;
+  decannulation?: string;
   daysSinceNiv?: number;
   vmiOff?: { days: number; endedAt: string };
   airwayEvents?: AirwayEvent[];
@@ -123,6 +125,10 @@ function introSentences(patient: Patient): string[] {
 
 /** "Tiene cánula de traqueostomía (día 10)." — va antes del soporte; el soporte "traqueostomía" (registros viejos) ya lo dice. */
 function airwaySentence(patient: Patient, now: Date): string[] {
+  if (patient.decannulatedAt) {
+    // Se informa mientras es reciente; después deja de ser un dato de la evolución.
+    return recentlyDecannulated(patient, now) ? [`Decanulado el ${dayWithWeekday(patient.decannulatedAt, true)}.`] : [];
+  }
   if (patient.airwayType !== 'traqueostomia' || patient.supportType === 'traqueostomia') return [];
   const day = patient.tracheostomyDate ? calendarDaysBetween(patient.tracheostomyDate, now) + 1 : undefined;
   return [`Tiene cánula de traqueostomía${day !== undefined && day > 0 ? ` (día ${day})` : ''}.`];
@@ -255,6 +261,8 @@ function supportSentences(input: NarrativeHandoffInput, now: Date): string[] {
   const { patient, activeEpisode, latestSupportRecord: latest, trach, oxygenRecord, pveDecisions = [] } = input;
   const dur = durationText(activeEpisode?.startAt, now);
   if (patient.supportType === 'traqueostomia') {
+    // Registro antiguo: el soporte sigue diciendo "traqueostomía" hasta que se cambie en la ficha.
+    if (patient.decannulatedAt) return ['Se encuentra en respiración espontánea.'];
     return trach || latest ? [narrateSupport(latest, patient, trach)] : [`Se encuentra con ${supportPlain.traqueostomia} ${dur ?? ''}.`.replace(' .', '.')];
   }
   if (latest?.type === 'imv') return imvSentences(latest.record, dur, pveDecisions);
@@ -356,6 +364,7 @@ export function buildNarrativeEvolution(input: NarrativeHandoffInput, now: Date 
     ...introSentences(input.patient),
     ...airwaySentence(input.patient, now),
     ...supportSentences(input, now),
+    input.decannulation,
     ...(input.vmiOff ? [vmiOffSentence(input.vmiOff)] : []),
     ...(input.daysSinceNiv != null ? [`Sin ventilación no invasiva desde hace ${input.daysSinceNiv === 0 ? 'menos de un día' : input.daysSinceNiv === 1 ? '1 día' : `${input.daysSinceNiv} días`}.`] : []),
     input.gcsAssessment ? gcsSentence(input.gcsAssessment) : undefined,

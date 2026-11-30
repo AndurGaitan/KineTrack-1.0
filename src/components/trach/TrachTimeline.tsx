@@ -138,7 +138,7 @@ export function TrachTimeline({
     for (const past of overview?.pastProcesses ?? []) {
       out.push({
         id: `pe-${past.id}`,
-        at: past.endedAt,
+        at: past.endedAt!,
         icon: FlagIcon,
         tone: 'bg-violet-100 text-violet-700',
         title: past.outcome === 'decanulado' ? 'Proceso finalizado: decanulación' : 'Proceso suspendido',

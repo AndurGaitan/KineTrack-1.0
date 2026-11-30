@@ -14,7 +14,6 @@ export const wardSupportOptions: { value: SupportType; label: string }[] = [
   { value: 'conventional-oxygen', label: 'O₂ convencional' },
   { value: 'niv', label: 'VMNI' },
   { value: 'hfnc', label: 'CAFO' },
-  { value: 'traqueostomia', label: 'Traqueostomía' },
 ];
 
 export const roleLabels: Record<UserRole, string> = { kinesiologo: 'Kinesiólogo', coordinador: 'Coordinador', enfermeria: 'Enfermería' };

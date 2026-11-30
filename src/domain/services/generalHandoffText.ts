@@ -23,6 +23,7 @@ export interface GeneralHandoffPatientInput {
   /** Última valoración de Glasgow del período. */
   gcsAssessment?: GcsAssessment;
   trach?: TrachNarrativeInput;
+  decannulation?: string;
   /** Días sin VNI (si dejó la VNI hace poco). */
   daysSinceNiv?: number;
   /** Días sin VMI y cuándo terminó (si salió de la VMI hace poco). */

@@ -11,7 +11,6 @@ import {
   hoursFreeOfVmi,
   secretionAmountLabels,
   secretionCharacterLabels,
-  statusCounts,
   ventilatorySupportLabels,
 } from '../../domain/services/trachDecannulation';
 import type { TrachRecord } from '../../types';
@@ -61,8 +60,6 @@ export function TrachStatusCard({ patientId, ctx, onUpdateState, onChanged }: Tr
   const lastRecord = records[0];
 
   const aspirations24h = aspirationBlocks(overview?.aspirations ?? [], now).reduce((s, b) => s + b.count, 0);
-  const process = overview?.activeProcess ?? null;
-  const counts = statusCounts(process);
 
   const logAspiration = async () => {
     if (busy) return;
@@ -117,20 +114,6 @@ export function TrachStatusCard({ patientId, ctx, onUpdateState, onChanged }: Tr
           <div className="text-xs font-normal text-gray-500">
             {aspirations24h} {aspirations24h === 1 ? 'aspiración' : 'aspiraciones'} en 24 h
           </div>
-        </Row>
-        <Row label="Decanulación" muted={!process}>
-          {process ? (
-            <>
-              En curso
-              <div className="text-xs font-normal text-gray-500">
-                {counts.favorable} favorable{counts.favorable === 1 ? '' : 's'} · {counts.pendiente} pendiente{counts.pendiente === 1 ? '' : 's'}
-                {counts.condicionado > 0 ? ` · ${counts.condicionado} condicionado${counts.condicionado === 1 ? '' : 's'}` : ''}
-                {counts.desfavorable > 0 ? ` · ${counts.desfavorable} desfavorable${counts.desfavorable === 1 ? '' : 's'}` : ''}
-              </div>
-            </>
-          ) : (
-            'No iniciada'
-          )}
         </Row>
       </div>
 

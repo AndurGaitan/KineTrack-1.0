@@ -34,7 +34,6 @@ import { formatRass, mobilizationLevels, rassLevels, ventModes, weaningStatuses 
 import {
   aspirationBlocks,
   cuffStatusLabels,
-  describeStatusOneLine,
   hoursFreeOfVmi,
   secretionAmountLabels,
   secretionCharacterLabels,
@@ -346,7 +345,6 @@ function narrateTraqueostomia(input: TrachNarrativeInput): string {
   const blue = latestOf(records, (r) => r.blueTest);
   if (blue) parts.push(`Blue test ${blue === 'positivo' ? 'positivo' : 'negativo'}.`);
 
-  if (overview?.activeProcess) parts.push(describeStatusOneLine(overview.activeProcess, now));
 
   if (!input.omitEmptyNotice && records.length === 0 && !overview?.activeProcess && asp24h === 0) parts.push('Sin seguimiento de traqueostomía cargado todavía.');
   return parts.join(' ');
