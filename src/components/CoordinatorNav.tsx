@@ -5,6 +5,7 @@ import { useApp } from '../contexts/AppContext';
 // navigation). Dashboard/Cronograma live in the bottom tab bar instead —
 // keeping them here too would just duplicate the same destinations.
 const tabs = [
+  { path: '/coordinator/decanulacion', label: 'Decanulación' },
   { path: '/coordinator/sectors', label: 'Sectores' },
   { path: '/coordinator/protocols', label: 'Protocolos' },
   { path: '/coordinator/casos', label: 'Casos' },

@@ -128,6 +128,8 @@ export interface Patient {
   // ventilación espontánea. Sin indicar = undefined.
   airwayType?: AirwayType;
   tracheostomyDate?: string;
+  /** Última decanulación; se borra al volver a indicar la vía aérea o reponer la cánula. */
+  decannulatedAt?: string;
   status: PatientStatus;
   closure?: PatientClosure;
   episodes: SupportEpisode[];
@@ -443,8 +445,50 @@ export interface TrachDecannulationProcess {
   outcome?: 'decanulado' | 'suspendido';
   endNotes?: string;
   rescueChecklist: Record<string, TrachRescueChecklistItemState>;
+  criteria?: TrachCriteria;
+  reinstatedAt?: string;
+  reinstatementType?: TrachReinstatementType;
+  confirmed48hAt?: string;
   assessments: TrachDomainAssessment[];
   occlusionTrials: TrachOcclusionTrial[];
+}
+
+// ---- Decanulación en pocos toques: sin clave = sin evaluar -----------------------------------------
+export interface TrachCriterionEntry<T> {
+  value: T;
+  at: string;
+  byUserId: string;
+}
+export interface TrachCriteria {
+  pemax?: TrachCriterionEntry<number>;
+  secreciones?: TrachCriterionEntry<'hasta-2' | 'mas-de-2'>;
+  permeabilidad?: TrachCriterionEntry<'bien' | 'alterada'>;
+  proteccion?: TrachCriterionEntry<'bien' | 'alterada'>;
+  azul?: TrachCriterionEntry<'negativo' | 'positivo'>;
+}
+export type TrachCriterionKey = keyof TrachCriteria;
+export type TrachReinstatementType = 'recanulacion' | 'intubacion';
+
+export interface DecannulationBoardRow {
+  patientId: string;
+  alias: string;
+  sectorName: string;
+  bedLabel: string;
+  state: 'sin-ocluir' | 'ocluido' | 'tolero' | 'no-tolero' | 'decanulado' | 'repuesta';
+  since?: string;
+  onVentilator?: boolean;
+  altered: string[];
+  pemax?: number;
+  reason?: string;
+  processId?: string;
+  needsConfirm: boolean;
+  confirmed: boolean;
+  reinstatedAfterHours?: number;
+  reinstatementType?: TrachReinstatementType;
+}
+export interface DecannulationBoard {
+  summary: { inProcess: number; decannulated: number; reinstatedWithin48h: number; days: number };
+  rows: DecannulationBoardRow[];
 }
 
 export interface TrachAspiration {
@@ -459,7 +503,8 @@ export interface TrachAspiration {
 
 export interface TrachOverview {
   activeProcess: TrachDecannulationProcess | null;
-  pastProcesses: { id: string; startedAt: string; endedAt: string; outcome?: 'decanulado' | 'suspendido'; endNotes?: string }[];
+  /** Procesos cerrados, del más reciente al más antiguo. */
+  pastProcesses: TrachDecannulationProcess[];
   aspirations: TrachAspiration[];
 }
 

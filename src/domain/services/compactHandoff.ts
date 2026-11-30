@@ -244,7 +244,7 @@ export function buildCompactPatientBlock(input: GeneralHandoffPatientInput, now:
   if (type === 'imv') lines.push(...withDuration(vmiLines(latestSupportRecord!.record as VMIRecord, pveDecisions)));
   else if (type === 'niv') lines.push(...withDuration(nivLines(latestSupportRecord!.record as NIVRecord)));
   else if (type === 'hfnc') lines.push(...withDuration(hfncLines(latestSupportRecord!.record as HFNCRecord)));
-  else if (patient.supportType === 'traqueostomia' && trach) lines.push(`${bold('TQT')}${duration ? `${SEP}${duration}` : ''} ${narrateTraqueostomiaForPase(trach)}`);
+  else if (patient.supportType === 'traqueostomia' && !patient.decannulatedAt && trach) lines.push(`${bold('TQT')}${duration ? `${SEP}${duration}` : ''} ${narrateTraqueostomiaForPase(trach)}`);
   // En oxígeno convencional y aire ambiente no se informa desde cuándo (no es un dato relevante).
   else if (oxygenRecord) lines.push(...oxygenLines(oxygenRecord));
   else if (patient.supportType === 'conventional-oxygen') lines.push(`${bold('O₂')} convencional`);
@@ -267,6 +267,7 @@ export function buildCompactPatientBlock(input: GeneralHandoffPatientInput, now:
     lines.push(`${bold('Mov. precoz:')} ${earlyMobilizationSummary(mobilization.start, mobilization.contraindications)}`);
   }
 
+  if (input.decannulation) lines.push(`${bold('Decanulación:')} ${input.decannulation.replace(/^Evaluación para decanulación: /, '')}`);
   lines.push(eventsLine(input));
   lines.push(svLine(input));
   lines.push(prestacionesLine(prestaciones, mrcAssessment));

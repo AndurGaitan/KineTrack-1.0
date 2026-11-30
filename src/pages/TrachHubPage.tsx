@@ -5,7 +5,7 @@ import { Header } from '../components/ui/Header';
 import { Button } from '../components/ui/Button';
 import { TrachStatusCard } from '../components/trach/TrachStatusCard';
 import { ActivityCard } from '../components/ActivityCard';
-import { DecannulationPanel } from '../components/trach/DecannulationPanel';
+import { DecannulationSection } from '../components/trach/DecannulationSection';
 import { TrachTimeline } from '../components/trach/TrachTimeline';
 import { SpontaneousVentilationCard } from '../components/SpontaneousVentilationCard';
 import { OffVmiDaysCard } from '../components/trach/OffVmiDaysCard';
@@ -31,7 +31,7 @@ export function TrachHubPage() {
   const records = patient ? getPatientTrachRecords(patient.id) : [];
   const activeEpisode = patient ? getActiveEpisode(patient.id) : undefined;
   const prestaciones = patient ? getPatientPrestaciones(patient.id) : [];
-  const { overview, loading, error, reload, setActiveProcess } = useTrachData(patient?.id);
+  const { overview, error, reload } = useTrachData(patient?.id);
 
   const now = useMemo(() => new Date(), [overview, prestaciones, records.length]);
   const ctx: TrachContext = { now, episode: activeEpisode, records, overview };
@@ -84,17 +84,7 @@ export function TrachHubPage() {
 
         <ActivityCard patientId={patient.id} prestaciones={prestaciones} now={now} onChanged={reload} />
 
-        {loading && !overview ? (
-          <div className="bg-white rounded-2xl border border-gray-100 p-5 text-sm text-gray-500">Cargando proceso de decanulación...</div>
-        ) : (
-          <DecannulationPanel
-            patientId={patient.id}
-            ctx={ctx}
-            onProcessChange={setActiveProcess}
-            onGoToUpdateState={goToUpdateState}
-            onChanged={reload}
-          />
-        )}
+        <DecannulationSection patient={patient} defaultOpen onChanged={reload} />
 
         <TrachTimeline
           records={records}

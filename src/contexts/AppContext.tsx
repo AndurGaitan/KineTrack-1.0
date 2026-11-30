@@ -34,6 +34,9 @@ export interface AppFeatures {
   /** Destete por decisión de PVE (etapa 1) en vez de los campos de SBT de la monitorización. */
 }
 
+/** `airwayType: null` quita la vía aérea indicada. */
+type PatientUpdate = Omit<Partial<Patient>, 'airwayType'> & { airwayType?: Patient['airwayType'] | null; supportStartAt?: string };
+
 interface AppContextType extends AppState {
   features: AppFeatures;
   setStage: (stage: AppStage) => Promise<boolean>;
@@ -57,7 +60,7 @@ interface AppContextType extends AppState {
   addPatient: (
     patient: Omit<Patient, 'id' | 'createdAt' | 'status' | 'episodes'> & { admissionDate?: string }
   ) => Promise<Patient | false>;
-  updatePatient: (id: string, patient: Partial<Patient> & { supportStartAt?: string }) => Promise<boolean>;
+  updatePatient: (id: string, patient: PatientUpdate) => Promise<boolean>;
   deletePatient: (id: string) => Promise<boolean>;
   closePatient: (id: string, closure: PatientClosure) => Promise<boolean>;
   changeSupportType: (
@@ -90,6 +93,8 @@ interface AppContextType extends AppState {
     record: Omit<TrachRecord, 'id' | 'timestamp' | 'performedByUserId' | 'type' | 'alerts'> & { timestamp?: string }
   ) => Promise<boolean>;
   getPatientTrachRecords: (patientId: string, episodeId?: string) => TrachRecord[];
+  /** Vuelve a leer la ficha (p. ej. al decanular o recanular). */
+  refreshPatient: (patientId: string) => Promise<void>;
   getTrachRecord: (id: string) => TrachRecord | undefined;
   addOxygenRecord: (record: Omit<OxygenRecord, 'id' | 'timestamp' | 'performedByUserId' | 'type' | 'alerts'> & { timestamp?: string }) => Promise<boolean>;
   getPatientOxygenRecords: (patientId: string, episodeId?: string) => OxygenRecord[];
@@ -286,7 +291,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const updatePatient = async (id: string, updates: Partial<Patient> & { supportStartAt?: string }) => {
+  const updatePatient = async (id: string, updates: PatientUpdate) => {
     try {
       const patient = await patientsApi.updatePatient(id, {
         alias: updates.alias,
@@ -412,6 +417,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       reportError('guardar la gravedad al ingreso', error);
       return false;
+    }
+  };
+
+  const refreshPatient = async (patientId: string) => {
+    try {
+      const patient = await patientsApi.getPatient(patientId);
+      setState((prev) => ({ ...prev, patients: prev.patients.map((p) => (p.id === patientId ? patient : p)) }));
+    } catch (error) {
+      reportError('actualizar la ficha del paciente', error);
     }
   };
 
@@ -826,6 +840,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         getHFNCRecord,
         addTrachRecord,
         getPatientTrachRecords,
+        refreshPatient,
         getTrachRecord,
         addOxygenRecord,
         getPatientOxygenRecords,

@@ -45,6 +45,7 @@ import { UpdateNotice } from './components/UpdateNotice';
 import { NursingPage } from './pages/NursingPage';
 import { InterconsultsPage } from './pages/InterconsultsPage';
 import { InterconsultsProvider } from './contexts/InterconsultsContext';
+import { DecannulationBoardPage } from './pages/coordinator/DecannulationBoardPage';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Toaster } from './components/Toaster';
 
@@ -211,6 +212,9 @@ function AppRoutes() {
           </ProtectedRoute>} />
       <Route path="/coordinator/schedule" element={<ProtectedRoute>
             <ScheduleRoute />
+          </ProtectedRoute>} />
+      <Route path="/coordinator/decanulacion" element={<ProtectedRoute requireCoordinador>
+            <DecannulationBoardPage />
           </ProtectedRoute>} />
       <Route path="/coordinator/etapa" element={<ProtectedRoute requireCoordinador>
             <StagePage />

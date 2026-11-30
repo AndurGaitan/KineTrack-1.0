@@ -1,5 +1,9 @@
 import { apiFetch } from './client';
-import type { DashboardSummary, ExtubationCohort, WeaningTests } from '../types';
+import type { DashboardSummary, DecannulationBoard, ExtubationCohort, WeaningTests } from '../types';
+
+export function getDecannulationBoard() {
+  return apiFetch<DecannulationBoard>('/api/dashboard/decannulation');
+}
 
 export function getDashboardSummary(from: string, to: string) {
   return apiFetch<DashboardSummary>(`/api/dashboard/summary?from=${from}&to=${to}`);

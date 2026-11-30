@@ -32,6 +32,7 @@ import {
   fmtDate,
   pickLatestSupportRecord,
 } from './clinicalNarrative';
+import { describeDecannulation } from './decannulation';
 import { svHoursInRange } from '../../utils/spontaneousVentilation';
 import { daysSinceNivEnded } from '../../utils/nivCalculations';
 import { daysSinceVmiEnded, VmiOff } from '../../utils/vmiDays';
@@ -187,6 +188,8 @@ export interface PatientActivity {
   /** Última valoración de Glasgow del período. */
   gcsAssessment?: GcsAssessment;
   trach?: TrachNarrativeInput;
+  /** Lo que pasó con la decanulación en el período, ya redactado. */
+  decannulation?: string;
   /** Días sin VNI (solo si dejó la VNI hace poco y ya no está en VNI/VMI). */
   daysSinceNiv?: number;
   /** Días sin VMI y cuándo terminó (si salió de la VMI hace poco). */
@@ -284,6 +287,11 @@ export function collectPatientActivity(
     }
   }
 
+  const decannulation =
+    patient.airwayType === 'traqueostomia' || patient.supportType === 'traqueostomia'
+      ? describeDecannulation(src.trachOverview, { inPeriod, isMine })
+      : undefined;
+
   const airwayEvents = src.airwayEvents.filter((e) => inPeriod(e.occurredAt) && isMine(e.performedByUserId));
 
   const oxygenRecord = recordsIn(src.oxygen ?? [])[0];
@@ -316,6 +324,7 @@ export function collectPatientActivity(
     !!gcsAssessment ||
     !!latestSupportRecord ||
     !!trach ||
+    !!decannulation ||
     !!oxygenRecord ||
     pveDecisions.length > 0 ||
     mobilizationNews ||
@@ -330,6 +339,7 @@ export function collectPatientActivity(
     mrcAssessment,
     gcsAssessment,
     trach,
+    decannulation,
     daysSinceNiv: daysSinceNivEnded(src.episodes ?? [], patient.supportType),
     // Con traqueostomía el dato se informa hasta 30 días (el destete es más largo); sin ella, 7 como la VMNI.
     vmiOff: daysSinceVmiEnded(src.episodes ?? [], patient.supportType, new Date(), patient.airwayType === 'traqueostomia' ? 30 : 7),

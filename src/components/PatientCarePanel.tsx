@@ -10,6 +10,8 @@ import { OxygenForm } from './OxygenForm';
 import { MobilizationCard } from './MobilizationCard';
 import { AirwayCard } from './AirwayCard';
 import { SpontaneousVentilationCard } from './SpontaneousVentilationCard';
+import { DecannulationSection } from './trach/DecannulationSection';
+import { hasTrachCannula, showsDecannulation } from '../utils/airway';
 import { calendarDaysBetween, daysAgoText } from '../utils/supportDays';
 import type { Patient, SupportType } from '../types';
 
@@ -44,6 +46,7 @@ export function PatientCarePanel({ patient, onChangeSupport }: { patient: Patien
     getPatientNIVRecords,
     getPatientHFNCRecords,
     getPatientOxygenRecords,
+    getPatientSVPeriods,
   } = useApp();
   const [saved, setSaved] = useState(false);
   const [version, setVersion] = useState(0);
@@ -74,7 +77,7 @@ export function PatientCarePanel({ patient, onChangeSupport }: { patient: Patien
 
   const chips = supportChips;
   // La traqueostomía es la vía aérea (no un soporte): se muestra en VMI o cuando el paciente ya la tiene.
-  const isTrach = patient.airwayType === 'traqueostomia';
+  const isTrach = hasTrachCannula(patient);
   const done = () => {
     setVersion(v => v + 1);
     setSaved(true);
@@ -102,8 +105,13 @@ export function PatientCarePanel({ patient, onChangeSupport }: { patient: Patien
         <p className="text-xs text-gray-500 mt-2">Tocá otro soporte para cambiarlo.</p>
       </Card>
 
-      {features.tracheostomy && (current === 'imv' || isTrach) && <AirwayCard patient={patient} />}
-      {features.tracheostomy && isTrach && <SpontaneousVentilationCard patientId={patient.id} episodeId={episode?.id} />}
+      {/* En VMNI no corresponde; en el soporte antiguo "traqueostomía" ya está dicho. */}
+      {features.tracheostomy && current !== 'niv' && current !== 'traqueostomia' && <AirwayCard patient={patient} />}
+      {/* Fuera de la VMI las pruebas no aplican: los días sin ventilador pasan a la sección de decanulación. */}
+      {features.tracheostomy && isTrach && (current === 'imv' || getPatientSVPeriods(patient.id).some((sv) => !sv.endAt)) && (
+        <SpontaneousVentilationCard patientId={patient.id} episodeId={episode?.id} />
+      )}
+      {features.tracheostomy && showsDecannulation(patient, now) && <DecannulationSection key={`decanulacion-${patient.id}`} patient={patient} />}
 
       <ActivityCard patientId={patient.id} prestaciones={prestaciones} now={now} />
 

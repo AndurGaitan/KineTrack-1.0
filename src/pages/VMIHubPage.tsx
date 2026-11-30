@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { hasTrachCannula } from '../utils/airway';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useApp } from '../contexts/AppContext';
 import { Header } from '../components/ui/Header';
@@ -83,7 +84,7 @@ export function VMIHubPage() {
 
         {features.tracheostomy && <AirwayCard patient={patient} />}
 
-        {features.tracheostomy && patient.airwayType === 'traqueostomia' && <SpontaneousVentilationCard patientId={patient.id} episodeId={getActiveEpisode(patient.id)?.id} />}
+        {features.tracheostomy && hasTrachCannula(patient) && <SpontaneousVentilationCard patientId={patient.id} episodeId={getActiveEpisode(patient.id)?.id} />}
 
         <ActivityCard patientId={patient.id} prestaciones={prestaciones} now={now} />
 
