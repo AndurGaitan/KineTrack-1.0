@@ -70,7 +70,7 @@ export function StagePage() {
           <h3 className="font-bold text-gray-900 mb-1">Evaluación de la deglución</h3>
           <p className="text-sm text-gray-600 mb-3">
             Protocolo SR v0.1 (propuesta, no aprobada), hasta la protección de la vía aérea y sin pruebas con bolos. Aparece
-            en Registrar prestación → Evaluación, para cualquier paciente. No cambia la etapa de uso.
+            en Otras prestaciones, para cualquier paciente. No cambia la etapa de uso.
           </p>
           <button
             type="button"
