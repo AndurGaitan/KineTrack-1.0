@@ -95,7 +95,8 @@ export function PatientDetailPage() {
     changeSupportType,
     updatePatient,
     closePatient,
-    features
+    features,
+    swallowingAssessment
   } = useApp();
   const patient = patients.find(p => p.id === id);
   const sector = patient ? sectors.find(s => s.id === patient.sectorId) : null;
@@ -108,6 +109,7 @@ export function PatientDetailPage() {
   const [showChangeBedModal, setShowChangeBedModal] = useState(false);
   const [showClosePatientModal, setShowClosePatientModal] = useState(false);
   const [showPrestacionMenu, setShowPrestacionMenu] = useState(false);
+  const [showEvaluationMenu, setShowEvaluationMenu] = useState(false);
   if (!patient || !sector) {
     return <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <p className="text-gray-600">Paciente no encontrado</p>
@@ -577,9 +579,13 @@ export function PatientDetailPage() {
       onClick: () => navigate(`/patient/${patient.id}/prestacion/new?type=kinesioterapia-motora`)
     }, {
       label: 'Evaluación',
-      description: 'Evaluación clínica general',
+      description: swallowingAssessment ? 'Evaluación clínica general o de la deglución' : 'Evaluación clínica general',
       icon: ClipboardCheckIcon,
-      onClick: () => navigate(`/patient/${patient.id}/prestacion/new?type=evaluacion`)
+      onClick: () => {
+        if (!swallowingAssessment) return navigate(`/patient/${patient.id}/prestacion/new?type=evaluacion`);
+        setShowPrestacionMenu(false);
+        setShowEvaluationMenu(true);
+      }
     }, {
       label: 'Evaluación MRC',
       description: 'Fuerza muscular (DAUCI) — Glasgow, PEmax, deglución',
@@ -595,6 +601,18 @@ export function PatientDetailPage() {
       description: 'Avance en el plan kinésico',
       icon: TrendingUpIcon,
       onClick: () => navigate(`/patient/${patient.id}/prestacion/new?type=progresion`)
+    }]} />}
+
+      {showEvaluationMenu && <ActionSheet title="Evaluación" onClose={() => setShowEvaluationMenu(false)} options={[{
+      label: 'Evaluación clínica general',
+      description: 'Registro de la evaluación kinésica',
+      icon: ClipboardCheckIcon,
+      onClick: () => navigate(`/patient/${patient.id}/prestacion/new?type=evaluacion`)
+    }, {
+      label: 'Evaluación de la deglución',
+      description: 'Preparación, orofacial y sensibilidad, protección de la vía aérea (sin bolos)',
+      icon: StethoscopeIcon,
+      onClick: () => navigate(`/patient/${patient.id}/deglucion/new`)
     }]} />}
     </div>;
 }

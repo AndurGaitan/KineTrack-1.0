@@ -42,6 +42,8 @@ interface AppContextType extends AppState {
   setStage: (stage: AppStage) => Promise<boolean>;
   /** Enciende o apaga los indicadores de calidad v2 (modo sombra). Solo coordinador. */
   setQualityV2Enabled: (enabled: boolean) => Promise<boolean>;
+  /** Enciende o apaga la evaluación de la deglución. Solo coordinador. */
+  setSwallowingEnabled: (enabled: boolean) => Promise<boolean>;
   addPveDecision: (input: CreatePveDecisionInput) => Promise<boolean>;
   deletePveDecision: (id: string) => Promise<boolean>;
   getPatientPveDecisions: (patientId: string) => PveDecision[];
@@ -178,7 +180,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ]);
 
     const patientIds = patients.map((p) => p.id);
-    const settings = await settingsApi.getSettings().catch(() => ({ stage: 1 as AppStage, qualityIndicatorsV2: false }));
+    const settings = await settingsApi.getSettings().catch(() => ({ stage: 1 as AppStage, qualityIndicatorsV2: false, swallowingAssessment: false }));
     const emptyMobilization: mobilizationApi.MobilizationData = { starts: [], contraindications: [] };
     const [observations, scores, prestaciones, spontaneousVentilation, pveDecisions, mobilization] =
       patientIds.length === 0
@@ -198,6 +200,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       user,
       stage: settings.stage,
       qualityIndicatorsV2: settings.qualityIndicatorsV2 === true,
+      swallowingAssessment: settings.swallowingAssessment === true,
       pveDecisions: pveDecisions as PveDecision[],
       mobilizationStarts: (mobilization as mobilizationApi.MobilizationData).starts,
       mobilizationContraindications: (mobilization as mobilizationApi.MobilizationData).contraindications,
@@ -672,6 +675,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const setSwallowingEnabled = async (enabled: boolean) => {
+    try {
+      const result = await settingsApi.setSwallowingAssessment(enabled);
+      setState((prev) => ({ ...prev, swallowingAssessment: result.swallowingAssessment }));
+      return true;
+    } catch (error) {
+      reportError('cambiar la evaluación de la deglución', error);
+      return false;
+    }
+  };
+
   // Etapa de uso (la cambia el coordinador). Las pantallas leen `features`.
   const setStage = async (stage: AppStage) => {
     try {
@@ -800,6 +814,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         features,
         setStage,
         setQualityV2Enabled,
+        setSwallowingEnabled,
         addPveDecision,
         deletePveDecision,
         getPatientPveDecisions,

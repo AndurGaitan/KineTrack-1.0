@@ -21,7 +21,7 @@ const stage1Hides = [
 ];
 
 export function StagePage() {
-  const { stage, setStage } = useApp();
+  const { stage, setStage, swallowingAssessment, setSwallowingEnabled } = useApp();
   const [saving, setSaving] = useState(false);
 
   const change = async (next: AppStage) => {
@@ -64,6 +64,30 @@ export function StagePage() {
               </button>
             ))}
           </div>
+        </Card>
+
+        <Card>
+          <h3 className="font-bold text-gray-900 mb-1">Evaluación de la deglución</h3>
+          <p className="text-sm text-gray-600 mb-3">
+            Protocolo SR v0.1 (propuesta, no aprobada), hasta la protección de la vía aérea y sin pruebas con bolos. Aparece
+            en Registrar prestación → Evaluación, para cualquier paciente. No cambia la etapa de uso.
+          </p>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={swallowingAssessment === true}
+            disabled={saving}
+            onClick={async () => {
+              setSaving(true);
+              const next = swallowingAssessment !== true;
+              await confirmSave(() => setSwallowingEnabled(next), next ? 'Evaluación de la deglución activada' : 'Evaluación de la deglución apagada', 'Vale para todo el equipo');
+              setSaving(false);
+            }}
+            className={`w-full p-4 border-2 rounded-xl text-left min-h-[56px] disabled:opacity-60 ${swallowingAssessment ? 'border-blue-600 bg-blue-50' : 'border-gray-200 hover:bg-gray-50'}`}
+          >
+            <div className="font-bold text-gray-900">{swallowingAssessment ? 'Activada' : 'Apagada'}</div>
+            <div className="text-xs text-gray-600 mt-0.5">Tocá para {swallowingAssessment ? 'apagarla' : 'activarla'}. Lo ya cargado se conserva.</div>
+          </button>
         </Card>
 
         <Card>
