@@ -27,6 +27,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { PrestacionFormPage } from './pages/PrestacionFormPage';
 import { MrcAssessmentFormPage } from './pages/MrcAssessmentFormPage';
 import { GcsFormPage } from './pages/GcsFormPage';
+import { SwallowingAssessmentPage } from './pages/SwallowingAssessmentPage';
 import { PaseDeGuardiaPage } from './pages/PaseDeGuardiaPage';
 import { PaseGeneralPage } from './pages/PaseGeneralPage';
 import { AdmissionSeverityPage } from './pages/coordinator/AdmissionSeverityPage';
@@ -196,6 +197,12 @@ function AppRoutes() {
           </ProtectedRoute>} />
       <Route path="/patient/:patientId/glasgow/new" element={<ProtectedRoute>
             <GcsFormPage />
+          </ProtectedRoute>} />
+      <Route path="/patient/:patientId/deglucion/new" element={<ProtectedRoute>
+            <SwallowingAssessmentPage />
+          </ProtectedRoute>} />
+      <Route path="/patient/:patientId/deglucion/:assessmentId" element={<ProtectedRoute>
+            <SwallowingAssessmentPage />
           </ProtectedRoute>} />
       <Route path="/patient/:patientId/mrc/new" element={<ProtectedRoute>
             <MrcAssessmentFormPage />

@@ -557,6 +557,8 @@ export interface AppState {
   stage: AppStage;
   /** Indicadores de calidad v2 (fase 1, modo sombra): flag del servidor, apagada por defecto. */
   qualityIndicatorsV2?: boolean;
+  /** Evaluación de la deglución: flag del servidor, apagada por defecto. */
+  swallowingAssessment?: boolean;
   pveDecisions: PveDecision[];
   mobilizationStarts: MobilizationStart[];
   mobilizationContraindications: MobilizationContraindication[];
@@ -876,4 +878,108 @@ export interface MonthlyReport {
   goals: Partial<Record<ReportIndicatorKey, number>>;
   plan: ReportPlan | null;
   previousPlan: ReportPlan | null;
+}
+
+/** Evaluación clínica de la deglución (protocolo SR v0.1; llega hasta la protección de la vía aérea, sin bolos). */
+export type SwallowingYesNoNe = 'si' | 'no' | 'ne';
+export type SwallowingSide = 'derecha' | 'izquierda' | 'bilateral';
+export type SwallowingMotorRegion = 'mandibula' | 'cara' | 'labios-mejillas' | 'lengua' | 'velo';
+export type SwallowingMotorState = 'conservada' | 'alterada' | 'ne';
+export type SwallowingSensitivityRegion = 'facial' | 'labial' | 'intraoral' | 'lingual';
+export type SwallowingSensitivityState = 'conservada' | 'disminuida' | 'ausente' | 'alterada' | 'ne';
+export type SwallowingReason = 'indicacion' | 'sospecha' | 'riesgo' | 'seguimiento';
+export type SwallowingDeferralCause = 'alerta' | 'inestabilidad' | 'esfuerzo-respiratorio' | 'postura' | 'saliva' | 'otra';
+export type SwallowingHeadControl = 'autonomo' | 'asistido' | 'no' | 'ne';
+export type SwallowingConsult = 'no' | 'solicitada' | 'realizada';
+export type SwallowingOutcome = 'completa' | 'incompleta' | 'diferida' | 'interrumpida';
+export type SwallowingStatus = 'borrador' | 'finalizada';
+
+export interface SwallowingFinding<S extends string> {
+  state: S;
+  side?: SwallowingSide;
+  note?: string;
+}
+
+export interface SwallowingProtection {
+  saliva?: 'conservado' | 'comprometido' | 'severamente-comprometido' | 'ne';
+  spontaneousSwallow?: 'observada' | 'no-observada' | 'ne';
+  voluntarySwallow?: 'ejecuta' | 'dificultad' | 'no-ejecuta' | 'ne';
+  cough?: 'vigorosa' | 'moderada' | 'debil' | 'ausente' | 'ne';
+  clearance?: 'eficaz' | 'parcial' | 'ineficaz' | 'ne';
+  phonation?: 'conservada' | 'soplada' | 'ronca-aspera' | 'debil' | 'afonia' | 'ne';
+  wetVoice?: 'presente' | 'ausente' | 'ne';
+  respiratoryTolerance?: 'sin-deterioro' | 'comprometida' | 'ne';
+  note?: string;
+}
+
+export interface SwallowingData {
+  preparation?: {
+    reasons?: SwallowingReason[];
+    reasonNote?: string;
+    priorDysphagia?: SwallowingYesNoNe;
+    priorDysphagiaNote?: string;
+    baselineFeeding?: string;
+    currentPlan?: string;
+    symptoms?: string;
+    neuroHistory?: string;
+    priorStudies?: string;
+    alertComprehension?: SwallowingYesNoNe;
+    rass?: number;
+    respiratoryRate?: number;
+    spo2?: number;
+    supportNote?: string;
+    respiratoryStable?: SwallowingYesNoNe;
+    hemodynamicStable?: SwallowingYesNoNe;
+    uprightPosture?: SwallowingYesNoNe;
+    headControl?: SwallowingHeadControl;
+    oralHygiene?: SwallowingYesNoNe;
+    indicationRecorded?: SwallowingYesNoNe;
+    resourcesAvailable?: SwallowingYesNoNe;
+    acuteDeterioration?: boolean;
+    conditions?: 'suficientes' | 'insuficientes';
+    deferralCauses?: SwallowingDeferralCause[];
+    deferralNote?: string;
+  };
+  orofacial?: {
+    inspection?: string;
+    motor?: Partial<Record<SwallowingMotorRegion, SwallowingFinding<SwallowingMotorState>>>;
+    sensitivity?: Partial<Record<SwallowingSensitivityRegion, SwallowingFinding<SwallowingSensitivityState>>>;
+  };
+  protection?: SwallowingProtection;
+  closure?: {
+    interrupted?: { reason: string };
+    communication?: string;
+    consult?: SwallowingConsult;
+    consultNote?: string;
+    reassessment?: string;
+    summary?: string;
+  };
+}
+
+/** Dato de KineTrack que se mostró al evaluar, con su fecha y su fuente. */
+export interface SwallowingRecovered {
+  key: string;
+  label: string;
+  value: string;
+  at?: string;
+  source: string;
+}
+
+export interface SwallowingAssessment {
+  id: string;
+  patientId: string;
+  episodeId?: string;
+  extubationEventId?: string;
+  evaluatedByUserId: string;
+  evaluatedByName?: string;
+  assessedAt: string;
+  protocolVersion: string;
+  status: SwallowingStatus;
+  outcome?: SwallowingOutcome;
+  data: SwallowingData;
+  recovered?: SwallowingRecovered[];
+  evolutionText?: string;
+  createdAt: string;
+  updatedAt: string;
+  finalizedAt?: string;
 }
