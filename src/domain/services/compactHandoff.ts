@@ -14,7 +14,6 @@ import { dayWithWeekday } from '../../utils/vmiDays';
 import { oxygenDeviceInline, ktrTechniqueLabels, ktmTypeLabels } from '../../utils/prestacionLabels';
 import { formatSVDuration, svInterruptionReasonLabels, svModalityShortLabels } from '../../utils/spontaneousVentilation';
 import { formatRass, weaningStatuses } from '../../utils/vmiEducation';
-import { cannulaFitOptions } from '../../utils/hfncEducation';
 import { gcsHandoffParts } from '../../utils/gcs';
 import { pveReasonLabel } from '../../components/PveDecisionForm';
 import { nivModeShort, nivUsageShort } from '../../utils/nivEducation';
@@ -137,11 +136,11 @@ function nivLines(r: NIVRecord): (string | undefined)[] {
 }
 
 function hfncLines(r: HFNCRecord): (string | undefined)[] {
-  const fit = cannulaFitOptions.find((c) => c.value === r.cannulaFit)?.label.toLowerCase() ?? r.cannulaFit;
   const risk = r.roxRisk === 'low' ? 'bajo riesgo' : r.roxRisk === 'medium' ? 'riesgo medio' : 'alto riesgo';
   return [
-    line('CAFO', `${r.flow} L/min`, `FiO₂ ${r.fio2}%`, `SpO₂ ${r.spo2}%`, `FR ${r.respiratoryRate}`, `ROX ${num(r.roxIndex)} (${risk})${r.roxRisk === 'high' ? ' ⚠️' : ''}`, r.temperature != null ? `${num(r.temperature)} °C` : undefined),
-    line('Cánula:', fit, r.cannulaNotes, r.humidificationWorking ? undefined : `humidificación con problema${r.humidificationIssue ? ` (${r.humidificationIssue})` : ''}`),
+    line('CAFO', `${r.flow} L/min`, `FiO₂ ${r.fio2}%`, `SpO₂ ${r.spo2}%`, `FR ${r.respiratoryRate}`, `ROX ${num(r.roxIndex)} (${risk})${r.roxRisk === 'high' ? ' ⚠️' : ''}`),
+    // El estado de la cánula y la humidificación normal no se informan; solo un problema de humidificación.
+    r.humidificationWorking ? undefined : line('Humidificación:', `con problema${r.humidificationIssue ? ` (${r.humidificationIssue})` : ''}`),
     r.ventilatoryMechanics ? line('Mec. vent.:', r.ventilatoryMechanics) : undefined,
   ];
 }

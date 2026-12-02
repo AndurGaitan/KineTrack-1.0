@@ -13,7 +13,6 @@ import { oxygenDeviceInline, ktrTechniqueLabels, ktmTypeLabels } from '../../uti
 import { ventilatoryMechanicsSentence } from '../../utils/ventilatoryMechanics';
 import { calendarDaysBetween, daysAgoText } from '../../utils/supportDays';
 import { dayWithWeekday } from '../../utils/vmiDays';
-import { cannulaFitOptions } from '../../utils/hfncEducation';
 import { gcsSentence } from '../../utils/gcs';
 import { formatRass, mobilizationLevels, rassLevels } from '../../utils/vmiEducation';
 import { pveReasonLabel } from '../../components/PveDecisionForm';
@@ -239,10 +238,10 @@ function nivSentences(r: NIVRecord, dur: string | undefined): string[] {
 
 function hfncSentences(r: HFNCRecord, dur: string | undefined): string[] {
   const risk = r.roxRisk === 'low' ? 'bajo riesgo de fracaso' : r.roxRisk === 'medium' ? 'riesgo moderado de fracaso' : 'alto riesgo de fracaso';
-  const fit = cannulaFitOptions.find((c) => c.value === r.cannulaFit)?.label.toLowerCase() ?? r.cannulaFit;
   return [
-    `Se encuentra con cánula nasal de alto flujo${dur ? ` ${dur}` : ''}, a ${r.flow} l/min con FiO₂ ${r.fio2}%${r.temperature != null ? ` y temperatura de ${num(r.temperature)} °C` : ''}, SpO₂ de ${r.spo2}% y frecuencia respiratoria de ${r.respiratoryRate} rpm, con índice ROX de ${num(r.roxIndex)} (${risk}).`,
-    `La cánula se encuentra ${fit}${r.cannulaNotes ? ` (${r.cannulaNotes})` : ''} y la humidificación ${r.humidificationWorking ? 'funciona correctamente' : `presenta un problema${r.humidificationIssue ? ` (${r.humidificationIssue})` : ''}`}.`,
+    `Se encuentra con cánula nasal de alto flujo${dur ? ` ${dur}` : ''}, a ${r.flow} l/min con FiO₂ ${r.fio2}%, SpO₂ de ${r.spo2}% y frecuencia respiratoria de ${r.respiratoryRate} rpm, con índice ROX de ${num(r.roxIndex)} (${risk}).`,
+    // El estado de la cánula y la humidificación normal no se informan; solo un problema de humidificación.
+    ...(r.humidificationWorking ? [] : [`La humidificación presenta un problema${r.humidificationIssue ? ` (${r.humidificationIssue})` : ''}.`]),
     ...(r.ventilatoryMechanics ? [ventilatoryMechanicsSentence(r.ventilatoryMechanics)] : []),
   ];
 }
