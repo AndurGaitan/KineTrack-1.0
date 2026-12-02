@@ -823,3 +823,57 @@ export interface WardTeamMember {
   name: string;
   selected: boolean;
 }
+
+/** Informe mensual de la unidad (solo coordinación). */
+export type ReportIndicatorKey =
+  | 'unplannedExtubation'
+  | 'reintubation48h'
+  | 'pve'
+  | 'earlyMobilization'
+  | 'protectiveVt'
+  | 'protectivePplat'
+  | 'protectiveComplete'
+  | 'weaningProlonged';
+/** `value` null: no hubo denominador ese mes. `low`/`high`: intervalo de confianza del 95 %. */
+export interface ReportRatio {
+  value: number | null;
+  num: number;
+  den: number;
+  low: number | null;
+  high: number | null;
+}
+export type WeaningGroup = 'corto' | 'dificil' | 'prolongado' | 'pendiente' | 'sin-seguimiento';
+export type WeaningCounts = Record<WeaningGroup, { total: number; deaths: number }> & { unrecorded: number };
+export interface ReportMonth {
+  month: string;
+  vmiDays: number;
+  intubationDays: number;
+  accidental: number;
+  indicators: Record<ReportIndicatorKey, ReportRatio>;
+  protective: {
+    controlled: number;
+    otherModes: number;
+    allWithinLimits: ReportRatio;
+    /** Solo informativa (meseta − PEEP): mediana donde hubo meseta. */
+    drivingPressure: { median: number | null; n: number };
+  };
+  weaning: WeaningCounts;
+}
+export interface ReportPlan {
+  text: string;
+  updatedBy: string;
+  updatedAt: string;
+}
+export interface MonthlyReport {
+  month: string;
+  /** Mes en curso: los datos llegan hasta ahora. */
+  partial: boolean;
+  /** Los últimos meses, del más viejo al elegido. */
+  months: ReportMonth[];
+  ventilatedPatients: number;
+  withoutAttempt: number;
+  missingPredictedWeight: { id: string; alias: string; sector: string; bed: string; active: boolean }[];
+  goals: Partial<Record<ReportIndicatorKey, number>>;
+  plan: ReportPlan | null;
+  previousPlan: ReportPlan | null;
+}
