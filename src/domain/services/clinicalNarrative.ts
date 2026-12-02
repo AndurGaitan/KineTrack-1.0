@@ -26,7 +26,6 @@ import {
 } from '../../types';
 import { calculateEpisodeDuration } from './episodeService';
 import { daysAgoText } from '../../utils/supportDays';
-import { cannulaFitOptions } from '../../utils/hfncEducation';
 import { ktmTypeLabels, ktrTechniqueLabels, oxygenDeviceInline, respiratorySampleLabels } from '../../utils/prestacionLabels';
 import { formatSVDuration, svInterruptionReasonLabels, svModalityShortLabels } from '../../utils/spontaneousVentilation';
 import { interfaceTypes, nivModes, nivUsageText, skinIntegrityOptions } from '../../utils/nivEducation';
@@ -270,16 +269,13 @@ function narrateNiv(record: NIVRecord): string {
 }
 
 function narrateHfnc(record: HFNCRecord): string {
-  const cannulaLabel = cannulaFitOptions.find((c) => c.value === record.cannulaFit)?.label || record.cannulaFit;
   const parts: string[] = [];
   parts.push(
-    `En cánula nasal de alto flujo, flujo ${record.flow} l/min, FiO₂ ${record.fio2}%${record.temperature != null ? `, temperatura ${record.temperature}°C` : ''}.`
+    `En cánula nasal de alto flujo, flujo ${record.flow} l/min, FiO₂ ${record.fio2}%.`
   );
   parts.push(`Índice ROX ${record.roxIndex}, riesgo ${riskLabels[record.roxRisk]}. SatO₂ ${record.spo2}%, FR ${record.respiratoryRate}.`);
-  parts.push(`Interfaz: ${cannulaLabel}${record.cannulaNotes ? ` (${record.cannulaNotes})` : ''}.`);
-  parts.push(
-    `Humidificación ${record.humidificationWorking ? 'funcionando correctamente' : `con problema${record.humidificationIssue ? `: ${record.humidificationIssue}` : ''}`}.`
-  );
+  // El estado de la cánula y la humidificación normal no se informan; solo un problema de humidificación.
+  if (!record.humidificationWorking) parts.push(`Humidificación con problema${record.humidificationIssue ? `: ${record.humidificationIssue}` : ''}.`);
   const alertsText = formatAlerts(record.alerts);
   if (alertsText) parts.push(`${alertsText}.`);
   return parts.join(' ');

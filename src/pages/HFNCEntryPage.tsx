@@ -33,7 +33,6 @@ export function HFNCEntryForm({ patient, onDone, onCancel, justSaved = false }: 
   const [formData, setFormData] = useState(() => ({
     flow: last?.flow ?? 50,
     fio2: last?.fio2 ?? 50,
-    temperature: last?.temperature ?? 37,
     cannulaFit: (last?.cannulaFit ?? 'well-adapted') as CannulaFit,
     cannulaNotes: last?.cannulaNotes ?? '',
     humidificationWorking: last?.humidificationWorking ?? true,
@@ -75,7 +74,6 @@ export function HFNCEntryForm({ patient, onDone, onCancel, justSaved = false }: 
       timestamp: recordedAt.timestamp,
       flow: formData.flow,
       fio2: formData.fio2,
-      temperature: formData.temperature || undefined,
       cannulaFit: formData.cannulaFit,
       cannulaNotes: formData.cannulaNotes || undefined,
       humidificationWorking: formData.humidificationWorking,
@@ -128,8 +126,6 @@ export function HFNCEntryForm({ patient, onDone, onCancel, justSaved = false }: 
         <span className="font-medium text-gray-900">Humidificación funcionando</span>
       </label>
       {!formData.humidificationWorking && <VMIField label="Problema detectado" educationKey="humidification" placeholder="Ej: agua fría, condensación, nivel bajo" value={formData.humidificationIssue} onChange={e => set({ humidificationIssue: e.target.value })} />}
-
-      <VMIField label="Temperatura" unit="°C" type="number" step="0.1" inputMode="decimal" value={formData.temperature} onChange={e => set({ temperature: Number(e.target.value) })} />
 
       <ChoiceChips label="Mecánica ventilatoria (opcional)" options={ventilatoryMechanicsOptions} value={formData.ventilatoryMechanics} onChange={v => set({ ventilatoryMechanics: v })} allowClear columns={3} />
 

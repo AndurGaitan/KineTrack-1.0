@@ -67,7 +67,7 @@ export function HFNCRecordDetailPage() {
             Parámetros de HFNC
           </h3>
           <div className="space-y-4">
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               <div className="p-4 rounded-xl bg-teal-50">
                 <div className="text-sm text-gray-600 mb-1">Flujo</div>
                 <div className="text-3xl font-bold text-teal-900">
@@ -82,13 +82,6 @@ export function HFNCRecordDetailPage() {
                 </div>
                 <div className="text-xs text-gray-600 mt-1">%</div>
               </div>
-              {record.temperature && <div className="p-4 rounded-xl bg-teal-50">
-                  <div className="text-sm text-gray-600 mb-1">Temp</div>
-                  <div className="text-3xl font-bold text-teal-900">
-                    {record.temperature}
-                  </div>
-                  <div className="text-xs text-gray-600 mt-1">°C</div>
-                </div>}
             </div>
 
             <div>
