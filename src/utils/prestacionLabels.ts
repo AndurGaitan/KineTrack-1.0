@@ -51,6 +51,7 @@ export const ktrTechniqueOptions: { value: KtrTechnique; label: string }[] = (
 
 /** Tipos de kinesioterapia motora que se pueden marcar en una sesión de KTM. */
 export const ktmTypeLabels: Record<KtmType, string> = {
+  'cuidados-posturales': 'Cuidados posturales',
   pasiva: 'Movilización pasiva',
   'activo-asistida': 'Activa asistida',
   activa: 'Activa libre',

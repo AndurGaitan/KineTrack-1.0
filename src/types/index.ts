@@ -608,6 +608,7 @@ export interface Prestacion {
 }
 
 export type KtmType =
+  | 'cuidados-posturales'
   | 'pasiva'
   | 'activo-asistida'
   | 'activa'
