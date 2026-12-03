@@ -9,6 +9,7 @@ import { ChangeSupportModal } from '../components/ChangeSupportModal';
 import { ChangeBedModal } from '../components/ChangeBedModal';
 import { ClosePatientModal } from '../components/ClosePatientModal';
 import { ActionSheet } from '../components/ActionSheet';
+import { SwallowingCard } from '../components/swallowing/SwallowingCard';
 import { PatientCarePanel } from '../components/PatientCarePanel';
 import { CareFrequencyCard } from '../components/CareFrequencyCard';
 import { AdmissionSeverityCard } from '../components/AdmissionSeverityCard';
@@ -297,6 +298,8 @@ export function PatientDetailPage() {
             {isWardSector(sector) && <CareFrequencyCard key={`frecuencia-${patient.id}`} patient={patient} />}
 
             <PatientCarePanel key={patient.id} patient={patient} onChangeSupport={handleStartChangeSupport} />
+
+            {swallowingAssessment && <SwallowingCard key={`deglucion-${patient.id}`} patientId={patient.id} />}
 
             {/* Otras prestaciones y evolución */}
             <div className="grid grid-cols-2 gap-3">
