@@ -9,13 +9,12 @@ import { ChangeSupportModal } from '../components/ChangeSupportModal';
 import { ChangeBedModal } from '../components/ChangeBedModal';
 import { ClosePatientModal } from '../components/ClosePatientModal';
 import { ActionSheet } from '../components/ActionSheet';
-import { SwallowingCard } from '../components/swallowing/SwallowingCard';
 import { PatientCarePanel } from '../components/PatientCarePanel';
 import { CareFrequencyCard } from '../components/CareFrequencyCard';
 import { AdmissionSeverityCard } from '../components/AdmissionSeverityCard';
 import { wasVentilated } from '../utils/admissionSeverity';
 import { isWardSector } from '../utils/careFrequency';
-import { EditIcon, BedDoubleIcon, ActivityIcon, WindIcon, DropletIcon, ChevronDownIcon, ChevronUpIcon, RepeatIcon, XCircleIcon, ClipboardPlusIcon, ClipboardListIcon, DumbbellIcon, ClipboardCheckIcon, BrainIcon, TrendingUpIcon, StethoscopeIcon, EyeIcon } from 'lucide-react';
+import { EditIcon, BedDoubleIcon, ActivityIcon, WindIcon, DropletIcon, ChevronDownIcon, ChevronUpIcon, RepeatIcon, XCircleIcon, ClipboardPlusIcon, ClipboardListIcon, BrainIcon, StethoscopeIcon, EyeIcon } from 'lucide-react';
 import { SupportType, ClosureReason, AirwayEventInput } from '../types';
 import { calendarDaysBetween, daysSpanText } from '../utils/supportDays';
 import { notifySuccess } from '../utils/notify';
@@ -299,8 +298,6 @@ export function PatientDetailPage() {
 
             <PatientCarePanel key={patient.id} patient={patient} onChangeSupport={handleStartChangeSupport} />
 
-            {swallowingAssessment && <SwallowingCard key={`deglucion-${patient.id}`} patientId={patient.id} />}
-
             {/* Otras prestaciones y evolución */}
             <div className="grid grid-cols-2 gap-3">
               <Button variant="secondary" onClick={() => setShowPrestacionMenu(true)} className="flex items-center justify-center gap-2">
@@ -569,24 +566,9 @@ export function PatientDetailPage() {
       description: 'Planilla de monitorización habitual',
       icon: monitoringHub.icon,
       onClick: () => navigate(`/patient/${patient.id}/${monitoringHub.path}`)
-    }] : []), {
-      label: 'Kinesioterapia Respiratoria',
-      description: supportType === 'conventional-oxygen' ? 'Higiene bronquial, ejercicios respiratorios — con dispositivo y flujo de O₂' : 'Higiene bronquial, ejercicios respiratorios',
-      icon: StethoscopeIcon,
-      onClick: () => navigate(`/patient/${patient.id}/prestacion/new?type=kinesioterapia-respiratoria`)
-    }, {
-      label: 'Kinesioterapia Motora',
-      description: 'Movilización, sedestación, ejercicios',
-      icon: DumbbellIcon,
-      onClick: () => navigate(`/patient/${patient.id}/prestacion/new?type=kinesioterapia-motora`)
-    }, {
-      label: 'Evaluación',
-      description: 'Evaluación clínica general',
-      icon: ClipboardCheckIcon,
-      onClick: () => navigate(`/patient/${patient.id}/prestacion/new?type=evaluacion`)
-    }, ...(swallowingAssessment ? [{
+    }] : []), ...(swallowingAssessment ? [{
       label: 'Evaluación de la deglución',
-      description: 'Preparación, orofacial y sensibilidad, vía aérea (sin bolos)',
+      description: 'Praxias, reflejos, voz y tolerancia con alimentos',
       icon: StethoscopeIcon,
       onClick: () => navigate(`/patient/${patient.id}/deglucion/new`)
     }] : []), {
@@ -599,11 +581,6 @@ export function PatientDetailPage() {
       description: 'Respuesta ocular, verbal y motora',
       icon: EyeIcon,
       onClick: () => navigate(`/patient/${patient.id}/glasgow/new`)
-    }] : []), {
-      label: 'Progresión',
-      description: 'Avance en el plan kinésico',
-      icon: TrendingUpIcon,
-      onClick: () => navigate(`/patient/${patient.id}/prestacion/new?type=progresion`)
-    }]} />}
+    }] : [])]} />}
     </div>;
 }
