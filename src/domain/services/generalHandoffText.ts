@@ -7,7 +7,7 @@
  * formato vive en compactHandoff.ts. La "Evolución Kinésica" individual, en
  * cambio, sigue siendo prosa para la historia clínica (handoffText.ts).
  */
-import { AirwayEvent, GcsAssessment, MobilizationContraindication, MobilizationStart, MrcAssessment, OxygenRecord, Patient, Prestacion, PveDecision, Sector, SupportEpisode } from '../../types';
+import { AirwayEvent, ExtubationReadiness, GcsAssessment, MobilizationContraindication, MobilizationStart, MrcAssessment, OxygenRecord, Patient, Prestacion, PveDecision, Sector, SupportEpisode } from '../../types';
 import { LatestSupportRecord, SpontaneousVentilationNarrativeInput, TrachNarrativeInput } from './clinicalNarrative';
 import { bold, buildCompactPatientBlock } from './compactHandoff';
 
@@ -36,6 +36,7 @@ export interface GeneralHandoffPatientInput {
   /** Decisiones de PVE del período (de la más vieja a la más nueva). */
   pveDecisions: PveDecision[];
   /** Movilización precoz del paciente en VMI (estado actual). */
+  extubationReadiness?: ExtubationReadiness;
   mobilization?: { start?: MobilizationStart; contraindications: MobilizationContraindication[] };
 }
 

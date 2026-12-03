@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState, createContext, useContext } from 'react';
-import { AppState, User, Patient, ScoreRecord, VMIRecord, NIVRecord, HFNCRecord, TrachRecord, OxygenRecord, SupportType, AirwayEventInput, Prestacion, SpontaneousVentilationPeriod, SVModality, SVInterruptionReason, AppStage, PveDecision, MobilizationStart, MobilizationContraindication, VisitsPerWeek } from '../types';
+import { AppState, User, Patient, ScoreRecord, VMIRecord, NIVRecord, HFNCRecord, TrachRecord, OxygenRecord, SupportType, AirwayEventInput, Prestacion, SpontaneousVentilationPeriod, SVModality, SVInterruptionReason, AppStage, ExtubationReadiness, PveDecision, MobilizationStart, MobilizationContraindication, VisitsPerWeek } from '../types';
 import { PatientClosure, ClinicalObservationType } from '../domain/models';
 import {
   observationToVMIRecord,
@@ -16,9 +16,10 @@ import * as spontaneousVentilationApi from '../api/spontaneousVentilationApi';
 import * as prestacionesApi from '../api/prestacionesApi';
 import * as settingsApi from '../api/settingsApi';
 import * as pveDecisionsApi from '../api/pveDecisionsApi';
+import * as extubationReadinessApi from '../api/extubationReadinessApi';
 import type { CreatePveDecisionInput } from '../api/pveDecisionsApi';
 import * as mobilizationApi from '../api/mobilizationApi';
-import { clearNotices, notifyError } from '../utils/notify';
+import { clearNotices, notifyError, notifySuccess } from '../utils/notify';
 import type { CreatePrestacionInput } from '../api/prestacionesApi';
 
 /** Qué partes de la app están visibles según la etapa de uso. */
@@ -47,6 +48,10 @@ interface AppContextType extends AppState {
   addPveDecision: (input: CreatePveDecisionInput) => Promise<boolean>;
   deletePveDecision: (id: string) => Promise<boolean>;
   getPatientPveDecisions: (patientId: string) => PveDecision[];
+  /** Aptitud para extubar (protocolo, sección 5.3). */
+  addExtubationReadiness: (input: extubationReadinessApi.CreateExtubationReadinessInput) => Promise<boolean>;
+  deleteExtubationReadiness: (id: string) => Promise<boolean>;
+  getPatientExtubationReadiness: (patientId: string) => ExtubationReadiness[];
   startMobilization: (patientId: string, startedAt?: string, notes?: string) => Promise<boolean>;
   deleteMobilizationStart: (id: string) => Promise<boolean>;
   getEpisodeMobilizationStart: (episodeId: string | undefined) => MobilizationStart | undefined;
@@ -120,6 +125,7 @@ const initialState: AppState = {
   // Etapa 1 por defecto: coincide con el default del servidor.
   stage: 1,
   pveDecisions: [],
+  extubationReadiness: [],
   mobilizationStarts: [],
   mobilizationContraindications: [],
   sectors: [],
@@ -194,6 +200,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
             mobilizationApi.listMobilization({ patientIds }),
           ]);
 
+    const extubationReadiness = patientIds.length === 0 ? [] : await extubationReadinessApi.listExtubationReadiness({ patientIds }).catch(() => []);
+
     const { vmiRecords, nivRecords, hfncRecords, trachRecords, oxygenRecords } = splitObservationsIntoLegacyRecords(observations);
 
     setState({
@@ -202,6 +210,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       qualityIndicatorsV2: settings.qualityIndicatorsV2 === true,
       swallowingAssessment: settings.swallowingAssessment === true,
       pveDecisions: pveDecisions as PveDecision[],
+      extubationReadiness,
       mobilizationStarts: (mobilization as mobilizationApi.MobilizationData).starts,
       mobilizationContraindications: (mobilization as mobilizationApi.MobilizationData).contraindications,
       sectors,
@@ -333,6 +342,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         prestaciones: prev.prestaciones.filter((p) => p.patientId !== id),
         spontaneousVentilation: prev.spontaneousVentilation.filter((s) => s.patientId !== id),
         pveDecisions: prev.pveDecisions.filter((d) => d.patientId !== id),
+        extubationReadiness: prev.extubationReadiness.filter((r) => r.patientId !== id),
         mobilizationStarts: prev.mobilizationStarts.filter((m) => m.patientId !== id),
         mobilizationContraindications: prev.mobilizationContraindications.filter((m) => m.patientId !== id),
       }));
@@ -734,6 +744,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
   };
 
+  // Aptitud para extubar.
+  const addExtubationReadiness = async (input: extubationReadinessApi.CreateExtubationReadinessInput) => {
+    try {
+      const created = await extubationReadinessApi.createExtubationReadiness(input);
+      setState((prev) => ({ ...prev, extubationReadiness: [created, ...prev.extubationReadiness] }));
+      notifySuccess('Aptitud para extubar guardada');
+      return true;
+    } catch (error) {
+      reportError('guardar la aptitud para extubar', error);
+      return false;
+    }
+  };
+
+  const deleteExtubationReadiness = async (id: string) => {
+    try {
+      await extubationReadinessApi.deleteExtubationReadiness(id);
+      setState((prev) => ({ ...prev, extubationReadiness: prev.extubationReadiness.filter((r) => r.id !== id) }));
+      return true;
+    } catch (error) {
+      reportError('quitar la evaluación', error);
+      return false;
+    }
+  };
+
+  const getPatientExtubationReadiness = (patientId: string) =>
+    state.extubationReadiness
+      .filter((r) => r.patientId === patientId)
+      .sort((a, b) => new Date(b.assessedAt).getTime() - new Date(a.assessedAt).getTime());
+
   // Movilización precoz: inicio (uno por episodio de VMI) y contraindicaciones que pausan la ventana de 72 h.
   const startMobilization = async (patientId: string, startedAt?: string, notes?: string) => {
     try {
@@ -818,6 +857,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         addPveDecision,
         deletePveDecision,
         getPatientPveDecisions,
+        addExtubationReadiness,
+        deleteExtubationReadiness,
+        getPatientExtubationReadiness,
         startMobilization,
         deleteMobilizationStart,
         getEpisodeMobilizationStart,

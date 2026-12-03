@@ -50,6 +50,7 @@ import { InterconsultsProvider } from './contexts/InterconsultsContext';
 import { DecannulationBoardPage } from './pages/coordinator/DecannulationBoardPage';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Toaster } from './components/Toaster';
+import { ExtubationReadinessPage } from './pages/ExtubationReadinessPage';
 
 // Recharts (and the Recharts-only VMITrendsPage) is code-split out of the
 // main bundle — it roughly doubles the app's gzip size and only
@@ -197,6 +198,9 @@ function AppRoutes() {
           </ProtectedRoute>} />
       <Route path="/patient/:patientId/glasgow/new" element={<ProtectedRoute>
             <GcsFormPage />
+          </ProtectedRoute>} />
+      <Route path="/patient/:patientId/aptitud-extubacion" element={<ProtectedRoute>
+            <ExtubationReadinessPage />
           </ProtectedRoute>} />
       <Route path="/patient/:patientId/deglucion/new" element={<ProtectedRoute>
             <SwallowingAssessmentPage />

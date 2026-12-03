@@ -8,7 +8,7 @@
  * lo que se cargó en el período elegido. El pase de guardia general, en
  * cambio, es un texto corto con formato para WhatsApp (generalHandoffText.ts).
  */
-import { AirwayEvent, GcsAssessment, MobilizationContraindication, MobilizationStart, MrcAssessment, OxygenRecord, Patient, Prestacion, PveDecision, Sector, SupportEpisode } from '../../types';
+import { AirwayEvent, ExtubationReadiness, GcsAssessment, MobilizationContraindication, MobilizationStart, MrcAssessment, OxygenRecord, Patient, Prestacion, PveDecision, Sector, SupportEpisode } from '../../types';
 import { LatestSupportRecord, SpontaneousVentilationNarrativeInput, TrachNarrativeInput, pickLatestSupportRecord } from './clinicalNarrative';
 import { buildNarrativeEvolution } from './narrativeHandoff';
 
@@ -39,6 +39,7 @@ export interface HandoffInput {
   spontaneousVentilation?: SpontaneousVentilationNarrativeInput;
   oxygenRecord?: OxygenRecord;
   pveDecisions?: PveDecision[];
+  extubationReadiness?: ExtubationReadiness;
   mobilization?: { start?: MobilizationStart; contraindications: MobilizationContraindication[] };
 }
 
