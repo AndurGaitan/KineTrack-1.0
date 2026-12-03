@@ -8,12 +8,13 @@
  * período. No incluye pendientes. De la movilización precoz solo informa si se
  * está llevando a cabo o si no cumple criterios.
  */
-import { AirwayEvent, GcsAssessment, HFNCRecord, MobilizationContraindication, MobilizationStart, MrcAssessment, NIVRecord, OxygenRecord, Patient, Prestacion, PveDecision, SupportEpisode, VMIRecord } from '../../types';
+import { AirwayEvent, ExtubationReadiness, GcsAssessment, HFNCRecord, MobilizationContraindication, MobilizationStart, MrcAssessment, NIVRecord, OxygenRecord, Patient, Prestacion, PveDecision, SupportEpisode, VMIRecord } from '../../types';
 import { oxygenDeviceInline, ktrTechniqueLabels, ktmTypeLabels } from '../../utils/prestacionLabels';
 import { ventilatoryMechanicsSentence } from '../../utils/ventilatoryMechanics';
 import { calendarDaysBetween, daysAgoText } from '../../utils/supportDays';
 import { dayWithWeekday } from '../../utils/vmiDays';
 import { gcsSentence } from '../../utils/gcs';
+import { readinessSentence } from '../../utils/extubationReadiness';
 import { formatRass, mobilizationLevels, rassLevels } from '../../utils/vmiEducation';
 import { pveReasonLabel } from '../../components/PveDecisionForm';
 import { nivModeShort, nivUsageText } from '../../utils/nivEducation';
@@ -48,6 +49,7 @@ export interface NarrativeHandoffInput {
   spontaneousVentilation?: SpontaneousVentilationNarrativeInput;
   oxygenRecord?: OxygenRecord;
   pveDecisions?: PveDecision[];
+  extubationReadiness?: ExtubationReadiness;
   mobilization?: { start?: MobilizationStart; contraindications: MobilizationContraindication[] };
 }
 
@@ -364,6 +366,8 @@ export function buildNarrativeEvolution(input: NarrativeHandoffInput, now: Date 
     ...airwaySentence(input.patient, now),
     ...supportSentences(input, now),
     input.decannulation,
+    // Solo mientras sigue en VMI: después de extubar ya no describe al paciente.
+    input.extubationReadiness && input.patient.supportType === 'imv' ? readinessSentence(input.extubationReadiness.data) : undefined,
     ...(input.vmiOff ? [vmiOffSentence(input.vmiOff)] : []),
     ...(input.daysSinceNiv != null ? [`Sin ventilación no invasiva desde hace ${input.daysSinceNiv === 0 ? 'menos de un día' : input.daysSinceNiv === 1 ? '1 día' : `${input.daysSinceNiv} días`}.`] : []),
     input.gcsAssessment ? gcsSentence(input.gcsAssessment) : undefined,

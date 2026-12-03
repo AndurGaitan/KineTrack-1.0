@@ -9,7 +9,7 @@
  */
 import {
   AirwayEvent,
-  GcsAssessment,
+  ExtubationReadiness, GcsAssessment,
   HFNCRecord,
   MobilizationContraindication,
   MobilizationStart,
@@ -168,6 +168,8 @@ export interface ActivitySources {
   oxygen?: OxygenRecord[];
   /** Decisiones de PVE del paciente (se filtran al rango). */
   pveDecisions?: PveDecision[];
+  /** Evaluaciones de aptitud para extubar del paciente (se filtran al rango). */
+  extubationReadiness?: ExtubationReadiness[];
   /** Inicio de movilización activa del episodio de VMI actual, si hay. */
   mobilizationStart?: MobilizationStart;
   /** Contraindicaciones para movilizar del paciente. */
@@ -202,6 +204,8 @@ export interface PatientActivity {
   oxygenRecord?: OxygenRecord;
   /** Decisiones de PVE tomadas en el período, de la más vieja a la más nueva. */
   pveDecisions: PveDecision[];
+  /** Última evaluación de aptitud para extubar del período. */
+  extubationReadiness?: ExtubationReadiness;
   /** Movilización precoz: se informa el estado actual si hubo novedades en el período o el paciente sigue en VMI. */
   mobilization?: { start?: MobilizationStart; contraindications: MobilizationContraindication[] };
 }
@@ -298,6 +302,9 @@ export function collectPatientActivity(
   const pveDecisions = (src.pveDecisions ?? [])
     .filter((d) => inPeriod(d.timestamp) && isMine(d.performedByUserId))
     .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+  const extubationReadiness = (src.extubationReadiness ?? [])
+    .filter((r) => inPeriod(r.assessedAt) && isMine(r.evaluatedByUserId))
+    .sort((a, b) => new Date(b.assessedAt).getTime() - new Date(a.assessedAt).getTime())[0];
   const mobStart = src.mobilizationStart;
   const mobContras = src.mobilizationContraindications ?? [];
   const mobilizationNews =
@@ -327,6 +334,7 @@ export function collectPatientActivity(
     !!decannulation ||
     !!oxygenRecord ||
     pveDecisions.length > 0 ||
+    !!extubationReadiness ||
     mobilizationNews ||
     airwayEvents.length > 0 ||
     !!spontaneousVentilation ||
@@ -348,6 +356,7 @@ export function collectPatientActivity(
     spontaneousVentilation,
     oxygenRecord,
     pveDecisions,
+    extubationReadiness,
     mobilization: patient.supportType === 'imv' ? { start: mobStart, contraindications: mobContras } : undefined,
   };
 }

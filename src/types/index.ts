@@ -511,6 +511,27 @@ export interface TrachOverview {
 // ---------------------------------------------------------------------------
 // Etapa 1: decisiones de PVE y movilización precoz (72 h).
 // ---------------------------------------------------------------------------
+/** Aptitud para extubar (protocolo de liberación de la VMI, sección 5.3). Sin puntaje ni decisión automática. */
+export interface ExtubationReadinessData {
+  neurologico: 'estable' | 'deterioro';
+  tos: 'vigorosa' | 'moderada' | 'debil' | 'ausente';
+  aspiraciones: 'mas-3h' | '2-3h' | '1-2h' | '1h-o-menos';
+  proteccion: 'si' | 'no';
+  viaAerea: 'sin-riesgo' | 'con-riesgo';
+  fuga?: 'favorable' | 'desfavorable' | 'no-realizado';
+  pemax?: number;
+}
+
+export interface ExtubationReadiness {
+  id: string;
+  patientId: string;
+  episodeId?: string;
+  evaluatedByUserId: string;
+  evaluatedByName?: string;
+  assessedAt: string;
+  data: ExtubationReadinessData;
+}
+
 export type PveDecisionKind = 'realizada' | 'contraindicada' | 'no-realizada';
 // 'cpap' ya no se ofrece (el protocolo institucional usa PSV de bajo nivel o tubo en T); queda para leer registros viejos.
 export type PveSbtType = 'psv' | 'cpap' | 't-piece';
@@ -560,6 +581,7 @@ export interface AppState {
   /** Evaluación de la deglución: flag del servidor, apagada por defecto. */
   swallowingAssessment?: boolean;
   pveDecisions: PveDecision[];
+  extubationReadiness: ExtubationReadiness[];
   mobilizationStarts: MobilizationStart[];
   mobilizationContraindications: MobilizationContraindication[];
   sectors: Sector[];

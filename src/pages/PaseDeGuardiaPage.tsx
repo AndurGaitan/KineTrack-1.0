@@ -35,7 +35,7 @@ export function PaseDeGuardiaPage() {
     getPatientTrachRecords,
     getPatientSVPeriods,
     getPatientOxygenRecords,
-    getPatientPveDecisions,
+    getPatientPveDecisions, getPatientExtubationReadiness,
     getEpisodeMobilizationStart,
     getPatientMobilizationContraindications,
   } = useApp();
@@ -101,6 +101,7 @@ export function PaseDeGuardiaPage() {
         svPeriods: getPatientSVPeriods(patient.id),
         oxygen: patient.supportType === 'conventional-oxygen' ? getPatientOxygenRecords(patient.id) : [],
         pveDecisions: getPatientPveDecisions(patient.id),
+        extubationReadiness: getPatientExtubationReadiness(patient.id),
         mobilizationStart: getEpisodeMobilizationStart(activeEpisode?.id),
         mobilizationContraindications: getPatientMobilizationContraindications(patient.id),
       },
@@ -129,6 +130,7 @@ export function PaseDeGuardiaPage() {
       spontaneousVentilation: activity?.spontaneousVentilation,
       oxygenRecord: activity?.oxygenRecord,
       pveDecisions: activity?.pveDecisions,
+      extubationReadiness: activity?.extubationReadiness,
       mobilization: activity?.mobilization,
     });
   }, [patient, sector, activeEpisode, activity, period]);

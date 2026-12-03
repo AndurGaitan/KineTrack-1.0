@@ -19,6 +19,7 @@ import { SupportType, ClosureReason, AirwayEventInput } from '../types';
 import { calendarDaysBetween, daysSpanText } from '../utils/supportDays';
 import { notifySuccess } from '../utils/notify';
 import { gcsAppliesTo } from '../utils/gcs';
+import { ExtubationReadinessCard } from '../components/ExtubationReadinessCard';
 const supportTypeLabels = {
   imv: 'VMI',
   niv: 'VMNI',
@@ -295,6 +296,8 @@ export function PatientDetailPage() {
 
         {!isClosed && <>
             {isWardSector(sector) && <CareFrequencyCard key={`frecuencia-${patient.id}`} patient={patient} />}
+
+            <ExtubationReadinessCard patient={patient} />
 
             <PatientCarePanel key={patient.id} patient={patient} onChangeSupport={handleStartChangeSupport} />
 

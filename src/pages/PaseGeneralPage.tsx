@@ -34,7 +34,7 @@ export function PaseGeneralPage() {
     getPatientTrachRecords,
     getPatientSVPeriods,
     getPatientOxygenRecords,
-    getPatientPveDecisions,
+    getPatientPveDecisions, getPatientExtubationReadiness,
     getEpisodeMobilizationStart,
     getPatientMobilizationContraindications,
   } = useApp();
@@ -110,6 +110,7 @@ export function PaseGeneralPage() {
           svPeriods: getPatientSVPeriods(patient.id),
           oxygen: patient.supportType === 'conventional-oxygen' ? getPatientOxygenRecords(patient.id) : [],
           pveDecisions: getPatientPveDecisions(patient.id),
+          extubationReadiness: getPatientExtubationReadiness(patient.id),
           mobilizationStart: getEpisodeMobilizationStart(activeEpisode?.id),
           mobilizationContraindications: getPatientMobilizationContraindications(patient.id),
         },
