@@ -1,11 +1,9 @@
 import { apiFetch } from './client';
-import type { SwallowingAssessment, SwallowingData, SwallowingRecovered } from '../types';
+import type { SwallowingAssessment, SwallowingData } from '../types';
 
 export interface SwallowingInput {
   assessedAt?: string;
   data: SwallowingData;
-  recovered?: SwallowingRecovered[];
-  extubationEventId?: string;
   evolutionText?: string;
   /** true = finalizar; sin esto se guarda como borrador. */
   finalize?: boolean;
