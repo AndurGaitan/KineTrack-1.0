@@ -136,15 +136,25 @@ export function MobilizationCard({ patientId, now }: { patientId: string; now: D
           </button>
         </div>
       ) : open ? (
-        <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900">
+        <div className="rounded-xl bg-slate-100 border border-slate-200 p-3 text-sm text-slate-800">
           <div className="font-semibold">No cumple criterios desde el {fmt(open.startAt)}</div>
           <div className="mt-0.5">{mobilizationReasonLabel(open.reason)} · la ventana de {MOBILIZATION_WINDOW_HOURS} h está en pausa.</div>
           <button
             type="button"
             onClick={() => void confirmSave(() => liftMobilizationContraindication(open.id), 'Ventana de movilización retomada', alias)}
-            className="mt-2 rounded-lg bg-amber-600 text-white text-sm font-semibold px-3 py-2 active:bg-amber-700"
+            className="mt-2 rounded-lg bg-blue-600 text-white text-sm font-semibold px-3 py-2 active:bg-blue-700"
           >
             Ya cumple criterios (retomar la ventana)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm('¿Eliminar este registro? Usalo solo si se cargó por error.'))
+                void confirmSave(() => deleteMobilizationContraindication(open.id), 'Registro eliminado', alias);
+            }}
+            className="mt-2 block text-xs text-slate-600 underline"
+          >
+            Eliminar registro
           </button>
         </div>
       ) : (
@@ -190,7 +200,7 @@ export function MobilizationCard({ patientId, now }: { patientId: string; now: D
                 setFromValue(toLocalDateTimeInputValue(new Date()));
                 setMode('contra');
               }}
-              className="rounded-xl border-2 border-amber-300 bg-amber-50 text-amber-900 font-semibold px-4 py-3 active:bg-amber-100"
+              className="rounded-xl border-2 border-gray-300 bg-white text-gray-700 font-semibold px-4 py-3 active:bg-gray-100"
             >
               Registrar que no cumple criterios
             </button>
@@ -221,7 +231,7 @@ export function MobilizationCard({ patientId, now }: { patientId: string; now: D
       )}
 
       {mode === 'contra' && (
-        <div className="mt-3 rounded-2xl border border-amber-200 p-3 space-y-3">
+        <div className="mt-3 rounded-2xl border border-gray-200 p-3 space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Motivo</label>
             <select className={fieldClass} value={reason} onChange={(e) => setReason(e.target.value)}>
@@ -249,34 +259,10 @@ export function MobilizationCard({ patientId, now }: { patientId: string; now: D
             <button type="button" onClick={closeForm} disabled={busy} className="rounded-xl border border-gray-300 px-4 py-3 text-gray-700 disabled:opacity-50">
               Cancelar
             </button>
-            <button type="button" onClick={() => void submitContra()} disabled={busy} className="rounded-xl bg-amber-600 text-white font-bold px-4 py-3 disabled:opacity-50">
+            <button type="button" onClick={() => void submitContra()} disabled={busy} className="rounded-xl bg-blue-600 text-white font-bold px-4 py-3 disabled:opacity-50">
               Guardar
             </button>
           </div>
-        </div>
-      )}
-
-      {contraindications.length > 0 && (
-        <div className="mt-4">
-          <div className="text-xs font-semibold text-gray-500 mb-1">Períodos en que no cumplió criterios</div>
-          <ul className="space-y-1">
-            {contraindications.slice(0, 5).map((c) => (
-              <li key={c.id} className="flex items-start justify-between gap-2 text-sm text-gray-700">
-                <span>
-                  {mobilizationReasonLabel(c.reason)} · {fmt(c.startAt)} → {c.endAt ? fmt(c.endAt) : 'vigente'}
-                </span>
-                <button
-            type="button"
-                  onClick={() => {
-                    if (window.confirm('¿Eliminar este registro?')) void confirmSave(() => deleteMobilizationContraindication(c.id), 'Registro eliminado', alias);
-                  }}
-                  className="text-xs text-gray-400 underline shrink-0"
-                >
-                  Eliminar
-                </button>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
     </Card>
