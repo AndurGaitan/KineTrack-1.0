@@ -29,7 +29,7 @@ import { daysAgoText } from '../../utils/supportDays';
 import { ktmTypeLabels, ktrTechniqueLabels, oxygenDeviceInline, respiratorySampleLabels } from '../../utils/prestacionLabels';
 import { formatSVDuration, svInterruptionReasonLabels, svModalityShortLabels } from '../../utils/spontaneousVentilation';
 import { interfaceTypes, nivModes, nivUsageText, skinIntegrityOptions } from '../../utils/nivEducation';
-import { formatRass, mobilizationLevels, rassLevels, ventModes, weaningStatuses } from '../../utils/vmiEducation';
+import { formatRass, mobilizationLevels, ventModes, weaningStatuses } from '../../utils/vmiEducation';
 import {
   aspirationBlocks,
   cuffStatusLabels,
@@ -158,8 +158,8 @@ function narrateImv(record: VMIRecord): string {
   const mech = [
     // vtPerKg / drivingPressure vienen en 0 cuando falta el dato con el que se calculan.
     record.vtPerKg > 0 ? `Vt/kg ${record.vtPerKg}` : undefined,
-    record.plateauPressure != null ? `Pplat ${record.plateauPressure}${record.plateauPressure > 30 ? ' (elevada)' : ''}` : undefined,
-    record.drivingPressure > 0 ? `driving pressure ${record.drivingPressure}${record.drivingPressure > 15 ? ' (elevada)' : ''}` : undefined,
+    record.plateauPressure != null ? `Pplat ${record.plateauPressure}` : undefined,
+    record.drivingPressure > 0 ? `driving pressure ${record.drivingPressure}` : undefined,
     record.compliance != null ? `compliance ${record.compliance}` : undefined,
     record.mechanicalPower != null ? `mechanical power ${record.mechanicalPower}` : undefined,
   ]
@@ -185,8 +185,7 @@ function narrateImv(record: VMIRecord): string {
   }
 
   if (record.rass != null) {
-    const rassLabel = rassLevels.find((l) => l.value === record.rass)?.label;
-    parts.push(`RASS ${formatRass(record.rass)}${rassLabel ? ` (${rassLabel.toLowerCase()})` : ''}.`);
+    parts.push(`RASS ${formatRass(record.rass)}.`);
   }
 
   const weaningLabel = weaningStatuses.find((w) => w.value === record.weaningStatus)?.label || record.weaningStatus;

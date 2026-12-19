@@ -15,7 +15,7 @@ import { calendarDaysBetween, daysAgoText } from '../../utils/supportDays';
 import { dayWithWeekday } from '../../utils/vmiDays';
 import { gcsSentence } from '../../utils/gcs';
 import { readinessSentence } from '../../utils/extubationReadiness';
-import { formatRass, mobilizationLevels, rassLevels } from '../../utils/vmiEducation';
+import { formatRass, mobilizationLevels } from '../../utils/vmiEducation';
 import { pveReasonLabel } from '../../components/PveDecisionForm';
 import { nivModeShort, nivUsageText } from '../../utils/nivEducation';
 import {
@@ -184,11 +184,11 @@ function imvSentences(r: VMIRecord, dur: string | undefined, decisions: PveDecis
   out.push(`Se encuentra en ventilación mecánica invasiva${dur ? ` ${dur}` : ''}, en modo ${mode}${setParam}, ${joinEs(params)}.`);
 
   const mech = [
-    r.plateauPressure != null ? `presión meseta de ${r.plateauPressure} cmH₂O${r.plateauPressure > 30 ? ' (elevada)' : ''}` : undefined,
-    r.drivingPressure > 0 ? `driving pressure de ${num(r.drivingPressure)}${r.drivingPressure > 15 ? ' (elevada)' : ''}` : undefined,
-    r.vtPerKg > 0 ? `Vt/kg de ${num(r.vtPerKg)}${r.vtPerKg > 8 ? ' (elevado)' : ''}` : undefined,
+    r.plateauPressure != null ? `presión meseta de ${r.plateauPressure} cmH₂O` : undefined,
+    r.drivingPressure > 0 ? `driving pressure de ${num(r.drivingPressure)}` : undefined,
+    r.vtPerKg > 0 ? `Vt/kg de ${num(r.vtPerKg)}` : undefined,
     r.compliance != null ? `compliance estática de ${num(r.compliance)}` : undefined,
-    r.mechanicalPower != null ? `mechanical power de ${num(r.mechanicalPower)} J/min${r.mechanicalPower > 17 ? ' (elevado)' : ''}` : undefined,
+    r.mechanicalPower != null ? `mechanical power de ${num(r.mechanicalPower)} J/min` : undefined,
   ].filter((x): x is string => !!x);
   if (mech.length > 0) out.push(`Presenta ${joinEs(mech)}.`);
 
@@ -202,8 +202,7 @@ function imvSentences(r: VMIRecord, dur: string | undefined, decisions: PveDecis
   if (gas.length > 0) out.push(`En la gasometría arterial: ${gas.join(', ')}${r.pfRatio != null ? `, con relación PaO₂/FiO₂ de ${r.pfRatio}` : ''}.`);
 
   if (r.rass != null) {
-    const label = rassLevels.find((l) => l.value === r.rass)?.label;
-    out.push(`Nivel de sedación RASS ${formatRass(r.rass)}${label ? ` (${label.toLowerCase()})` : ''}.`);
+    out.push(`Nivel de sedación RASS ${formatRass(r.rass)}.`);
   }
   if (r.hasAsynchrony) {
     const freq = r.asynchronyFrequency === 'rare' ? ' raras' : r.asynchronyFrequency === 'occasional' ? ' ocasionales' : r.asynchronyFrequency === 'frequent' ? ' frecuentes' : '';
