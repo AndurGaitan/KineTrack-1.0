@@ -27,7 +27,7 @@ import {
 import { calculateEpisodeDuration } from './episodeService';
 import { daysAgoText } from '../../utils/supportDays';
 import { ktmTypeLabels, ktrTechniqueLabels, oxygenDeviceInline, respiratorySampleLabels } from '../../utils/prestacionLabels';
-import { formatSVDuration, svInterruptionReasonLabels, svModalityShortLabels } from '../../utils/spontaneousVentilation';
+import { formatSVDuration } from '../../utils/spontaneousVentilation';
 import { interfaceTypes, nivModes, nivUsageText, skinIntegrityOptions } from '../../utils/nivEducation';
 import { formatRass, mobilizationLevels, ventModes, weaningStatuses } from '../../utils/vmiEducation';
 import {
@@ -524,19 +524,12 @@ export interface SpontaneousVentilationNarrativeInput {
 export function narrateSpontaneousVentilation(input: SpontaneousVentilationNarrativeInput | undefined, periodPhrase: string): string | undefined {
   if (!input || input.periods.length === 0) return undefined;
   const { hours, periods } = input;
-  const modalities = [...new Set(periods.map((p) => svModalityShortLabels[p.modality]))];
   const count = periods.length;
-  const parts = [
-    `${periodPhrase} realizó ${formatSVDuration(hours)} de ventilación espontánea por traqueostomía (${count} ${count === 1 ? 'período' : 'períodos'}: ${joinEs(modalities)}).`,
-  ];
+  const parts = [`${periodPhrase} realizó ${formatSVDuration(hours)} de ventilación espontánea por traqueostomía.`];
 
   const notTolerated = periods.filter((p) => p.tolerated === false);
   if (notTolerated.length > 0) {
-    const reasons = [...new Set(notTolerated.map((p) => p.interruptionReason).filter((r): r is NonNullable<typeof r> => !!r))];
-    const reasonText = reasons.length > 0 ? ` (${joinEs(reasons.map((r) => svInterruptionReasonLabels[r].toLowerCase()))})` : '';
-    parts.push(
-      notTolerated.length === 1 ? `Un período no se toleró${reasonText}.` : `${notTolerated.length} períodos no se toleraron${reasonText}.`
-    );
+    parts.push(notTolerated.length === 1 ? 'Un período no se toleró.' : `${notTolerated.length} períodos no se toleraron.`);
   } else if (periods.every((p) => p.tolerated === true)) {
     parts.push(count === 1 ? 'Lo toleró.' : 'Los toleró.');
   }

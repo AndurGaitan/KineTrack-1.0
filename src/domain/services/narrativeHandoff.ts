@@ -15,7 +15,7 @@ import { calendarDaysBetween, daysAgoText } from '../../utils/supportDays';
 import { dayWithWeekday } from '../../utils/vmiDays';
 import { gcsSentence } from '../../utils/gcs';
 import { readinessSentence } from '../../utils/extubationReadiness';
-import { formatRass, mobilizationLevels } from '../../utils/vmiEducation';
+import { formatRass } from '../../utils/vmiEducation';
 import { pveReasonLabel } from '../../components/PveDecisionForm';
 import { nivModeShort, nivUsageText } from '../../utils/nivEducation';
 import {
@@ -26,7 +26,6 @@ import {
   describeAspiration,
   describeRespiratorySample,
   describeSecretionTraits,
-  mrcStatusLabels,
   narrateSpontaneousVentilation,
   narrateSupport,
 } from './clinicalNarrative';
@@ -157,7 +156,7 @@ function pveSentences(decisions: PveDecision[]): string[] {
     if (d.decision === 'realizada') {
       const mode = d.sbtType === 'psv' ? ' en presión de soporte' : d.sbtType === 'cpap' ? ' en CPAP' : d.sbtType === 't-piece' ? ' con tubo en T' : '';
       const duration = d.durationMinutes ? ` de ${d.durationMinutes} minutos` : '';
-      const result = d.sbtResult === 'success' ? ', con resultado exitoso' : d.sbtResult === 'failure' ? `, con resultado fallido${d.failureReason ? ` (${d.failureReason})` : ''}` : '';
+      const result = d.sbtResult === 'success' ? ', con resultado exitoso' : d.sbtResult === 'failure' ? `, con resultado fallido` : '';
       return `se realizó la prueba de ventilación espontánea${duration}${mode}${result}`;
     }
     const reason = pveReasonLabel(d.decision, d.reason);
@@ -228,8 +227,7 @@ function imvSentences(r: VMIRecord, dur: string | undefined, decisions: PveDecis
   if ((r.weaningStatus === 'sbt-trial' || (r.weaningStatus === 'not-candidate' && noCriteria)) && pve.length > 0) out.push(`${pve.join('; ').replace(/^./, (c) => c.toUpperCase())}.`);
   else out.push(`${status}${pve.length > 0 ? `; ${pve.join('; ')}` : ''}.`);
 
-  const level = mobilizationLevels.find((m) => m.value === r.mobilizationLevel)?.description;
-  if (level) out.push(`Movilización nivel ${r.mobilizationLevel} (${level.toLowerCase()})${r.mobilizationBarrier ? `, con barrera: ${r.mobilizationBarrier}` : ''}.`);
+  if (r.mobilizationLevel != null) out.push(`Movilización nivel ${r.mobilizationLevel}${r.mobilizationBarrier ? `, con barrera: ${r.mobilizationBarrier}` : ''}.`);
   return out;
 }
 
@@ -243,11 +241,11 @@ function nivSentences(r: NIVRecord, dur: string | undefined): string[] {
   params.push(`frecuencia respiratoria de ${r.respiratoryRate} rpm`);
   if (r.spo2 != null) params.push(`SpO₂ de ${r.spo2}%`);
   out.push(`Se encuentra en ventilación mecánica no invasiva${dur ? ` ${dur}` : ''}${r.mode === 'vni' ? '' : `, en modo ${mode}`} con ${iface}, ${joinEs(params)}.`);
-  if (r.hacorScore != null && r.hacorRisk) out.push(`HACOR ${r.hacorScore} (riesgo ${r.hacorRisk === 'low' ? 'bajo' : r.hacorRisk === 'medium' ? 'medio' : 'alto'}).`);
+  if (r.hacorScore != null) out.push(`HACOR ${r.hacorScore}.`);
   const gas = [r.ph != null ? `pH ${num(r.ph)}` : undefined, r.paco2 != null ? `PaCO₂ ${num(r.paco2)}` : undefined, r.pao2 != null ? `PaO₂ ${num(r.pao2)}` : undefined, r.hco3 != null ? `HCO₃ ${num(r.hco3)}` : undefined].filter((x): x is string => !!x);
   if (gas.length > 0) out.push(`En la gasometría arterial: ${gas.join(', ')}.`);
   const skin = ({ 'no-lesions': 'sin lesiones', 'mild-erythema': 'con eritema leve', 'pressure-injury-1-2': 'con lesión por presión grado I-II', 'severe-injury': 'con lesión grave' } as Record<string, string>)[r.skinIntegrity];
-  out.push(`La piel se encuentra ${skin ?? r.skinIntegrity}${r.skinNotes ? ` (${r.skinNotes})` : ''}.`);
+  out.push(`La piel se encuentra ${skin ?? r.skinIntegrity}.`);
   if (r.previousIMVDays) out.push(`Cuenta con ${r.previousIMVDays} ${r.previousIMVDays === 1 ? 'día' : 'días'} previos de ventilación mecánica invasiva.`);
   if (r.usage24h) out.push(`Utiliza la ventilación no invasiva ${nivUsageText[r.usage24h]}.`);
   if (r.ventilatoryMechanics) out.push(ventilatoryMechanicsSentence(r.ventilatoryMechanics));
@@ -255,11 +253,10 @@ function nivSentences(r: NIVRecord, dur: string | undefined): string[] {
 }
 
 function hfncSentences(r: HFNCRecord, dur: string | undefined): string[] {
-  const risk = r.roxRisk === 'low' ? 'bajo riesgo de fracaso' : r.roxRisk === 'medium' ? 'riesgo moderado de fracaso' : 'alto riesgo de fracaso';
   return [
-    `Se encuentra con cánula nasal de alto flujo${dur ? ` ${dur}` : ''}, a ${r.flow} l/min con FiO₂ ${r.fio2}%, SpO₂ de ${r.spo2}% y frecuencia respiratoria de ${r.respiratoryRate} rpm, con índice ROX de ${num(r.roxIndex)} (${risk}).`,
+    `Se encuentra con cánula nasal de alto flujo${dur ? ` ${dur}` : ''}, a ${r.flow} l/min con FiO₂ ${r.fio2}%, SpO₂ de ${r.spo2}% y frecuencia respiratoria de ${r.respiratoryRate} rpm, con índice ROX de ${num(r.roxIndex)}.`,
     // El estado de la cánula y la humidificación normal no se informan; solo un problema de humidificación.
-    ...(r.humidificationWorking ? [] : [`La humidificación presenta un problema${r.humidificationIssue ? ` (${r.humidificationIssue})` : ''}.`]),
+    ...(r.humidificationWorking ? [] : [`La humidificación presenta un problema.`]),
     ...(r.ventilatoryMechanics ? [ventilatoryMechanicsSentence(r.ventilatoryMechanics)] : []),
   ];
 }
@@ -314,7 +311,7 @@ function eventsSentence(input: NarrativeHandoffInput): string | undefined {
     items.push(e.type === 'extubacion' ? `extubación${e.classification ? ` ${e.classification}` : ''}` : e.type === 'destete-vni' ? 'destete de la ventilación no invasiva' : 'destete de la cánula nasal de alto flujo');
   }
   for (const ep of [...(input.episodeChanges ?? [])].sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())) {
-    items.push(`cambio de soporte a ${supportPlain[ep.supportType]}${ep.reason ? ` (${plainCase(ep.reason)})` : ''}`);
+    items.push(`cambio de soporte a ${supportPlain[ep.supportType]}`);
   }
   return items.length > 0 ? `Se registró ${joinEs(items)}.` : undefined;
 }
@@ -370,8 +367,7 @@ function prestacionesSentences(input: NarrativeHandoffInput): string[] {
   const notes = prestaciones.map((p) => p.notes).filter((n): n is string => !!n);
   if (notes.length > 0) out.push(`Observaciones: ${notes.join('; ')}.`);
   if (mrcAssessment) {
-    const status = mrcStatusLabels[mrcAssessment.status] ?? mrcAssessment.status;
-    out.push(`Se realizó evaluación MRC con ${mrcAssessment.totalScore != null ? `puntaje de ${mrcAssessment.totalScore}/60` : 'puntaje no calculado'}${mrcAssessment.status === 'evaluable' ? '' : ` (${status.toLowerCase()})`}${mrcAssessment.daucicConfirmed ? ', con diagnóstico de DAUCI confirmado' : ''}.`);
+    out.push(`Se realizó evaluación MRC con ${mrcAssessment.totalScore != null ? `puntaje de ${mrcAssessment.totalScore}/60` : 'puntaje no calculado'}${mrcAssessment.daucicConfirmed ? ', con diagnóstico de DAUCI confirmado' : ''}.`);
   }
   return out;
 }
