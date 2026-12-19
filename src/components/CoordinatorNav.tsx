@@ -7,6 +7,7 @@ import { useApp } from '../contexts/AppContext';
 const tabs = [
   { path: '/coordinator/decanulacion', label: 'Decanulación' },
   { path: '/coordinator/informe', label: 'Informe' },
+  { path: '/coordinator/reunion', label: 'Reunión' },
   { path: '/coordinator/sectors', label: 'Sectores' },
   { path: '/coordinator/protocols', label: 'Protocolos' },
   { path: '/coordinator/casos', label: 'Casos' },
