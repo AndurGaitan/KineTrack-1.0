@@ -31,7 +31,6 @@ import {
   narrateSupport,
 } from './clinicalNarrative';
 import { recentlyDecannulated } from '../../utils/airway';
-import { elapsedText } from './decannulation';
 
 export interface NarrativeHandoffInput {
   patient: Patient;
@@ -132,7 +131,7 @@ const SPONTANEOUS_TRIAL_HOURS = 48;
 /**
  * "Con cánula de traqueostomía." — va antes del soporte; el soporte "traqueostomía" (registros viejos) ya lo dice.
  * Si salió de la VMI, se une en una sola oración: "Con cánula de traqueostomía, actualmente en prueba de ventilación
- * espontánea (20 h)." (hasta 48 h) o "…actualmente 3 días sin ventilación mecánica invasiva." (más de 48 h).
+ * espontánea." (hasta 48 h) o "…actualmente 3 días sin ventilación mecánica invasiva." (más de 48 h).
  */
 function airwaySentence(patient: Patient, now: Date, vmiOff?: { days: number; endedAt: string }): string[] {
   if (patient.decannulatedAt) {
@@ -142,7 +141,7 @@ function airwaySentence(patient: Patient, now: Date, vmiOff?: { days: number; en
   if (patient.airwayType !== 'traqueostomia' || patient.supportType === 'traqueostomia') return [];
   if (vmiOff) {
     const hours = Math.max(0, (now.getTime() - new Date(vmiOff.endedAt).getTime()) / 3_600_000);
-    if (hours <= SPONTANEOUS_TRIAL_HOURS) return [`Con cánula de traqueostomía, actualmente en prueba de ventilación espontánea (${elapsedText(hours)}).`];
+    if (hours <= SPONTANEOUS_TRIAL_HOURS) return [`Con cánula de traqueostomía, actualmente en prueba de ventilación espontánea.`];
     return [`Con cánula de traqueostomía, actualmente ${vmiOff.days} ${vmiOff.days === 1 ? 'día' : 'días'} sin ventilación mecánica invasiva.`];
   }
   return ['Con cánula de traqueostomía.'];
