@@ -19,7 +19,7 @@ import { readinessShortParts } from '../../utils/extubationReadiness';
 import { pveReasonLabel } from '../../components/PveDecisionForm';
 import { nivModeShort, nivUsageShort } from '../../utils/nivEducation';
 import type { GeneralHandoffPatientInput } from './generalHandoffText';
-import { describeAspiration, describeRespiratorySample, describeSecretions, mrcStatusLabels, narrateTraqueostomiaForPase } from './clinicalNarrative';
+import { NO_ASPIRATION, describeAspiration, describeRespiratorySample, describeSecretions, mrcStatusLabels, narrateTraqueostomiaForPase } from './clinicalNarrative';
 
 /** Negrita de WhatsApp. El texto no puede empezar ni terminar con espacio ni contener '*'. */
 export const bold = (text: string): string => `*${text.replace(/\*/g, '').trim()}*`;
@@ -163,7 +163,7 @@ function prestacionesLine(prestaciones: Prestacion[], mrc: MrcAssessment | undef
   const ktr = by('kinesioterapia-respiratoria');
   if (ktr.length > 0) {
     const techniques = [...new Set(ktr.flatMap((p) => p.techniques ?? []))].map((t) => ktrTechniqueLabels[t].toLowerCase());
-    const aspiration = describeAspiration(ktr)?.replace('con aspiración de secreciones', 'c/ aspiración').replace('sin aspiración de secreciones', 's/ aspiración');
+    const aspiration = describeAspiration(ktr)?.replace('con aspiración de secreciones', 'c/ aspiración').replace(NO_ASPIRATION, 'no req. aspiración');
     const secretions = describeSecretions(ktr);
     const oxygen = [...new Set(ktr.filter((p) => p.oxygenDevice).map((p) => `${oxygenDeviceInline(p.oxygenDevice!)}${p.oxygenLiters != null ? ` ${p.oxygenLiters} L/min` : ''}`))];
     const sample = describeRespiratorySample(ktr, 'colon')?.replace('toma de muestra respiratoria', 'muestra resp.');

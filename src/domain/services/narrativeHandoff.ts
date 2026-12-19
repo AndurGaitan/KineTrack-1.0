@@ -22,6 +22,7 @@ import {
   LatestSupportRecord,
   SpontaneousVentilationNarrativeInput,
   TrachNarrativeInput,
+  NO_ASPIRATION,
   describeAspiration,
   describeRespiratorySample,
   describeSecretionTraits,
@@ -321,16 +322,17 @@ function prestacionesSentences(input: NarrativeHandoffInput): string[] {
     // ("aspiración de secreciones de moderada cantidad y calidad mucosa"): sin repetir "secreciones".
     let aspirationItem = aspiration?.replace(/^con /, '');
     let observed: string | undefined;
+    // "no requiere aspiración" es una oración propia: va después de la lista ("con X y Y, no requiere aspiración").
+    const noAspiration = aspiration?.startsWith(NO_ASPIRATION) ? aspiration : undefined;
+    if (noAspiration) aspirationItem = undefined;
     if (traits) {
       if (aspiration === 'con aspiración de secreciones') aspirationItem = `aspiración de secreciones ${traits}`;
       else observed = `observándose secreciones ${traits}`;
     } else if (none) {
-      // "sin aspiración de secreciones" + "sin secreciones" se dice una sola vez.
-      if (aspiration === 'sin aspiración de secreciones') aspirationItem = 'sin aspiración ni secreciones';
-      else observed = 'sin secreciones';
+      // "no requiere aspiración" + "sin secreciones" se dice una sola vez.
+      observed = aspiration === NO_ASPIRATION ? 'no requiere aspiración ni presenta secreciones' : 'sin secreciones';
     }
-    // Si se describen las secreciones a continuación, alcanza con "sin aspiración" (no se repite "de secreciones").
-    if (observed && aspirationItem === 'sin aspiración de secreciones') aspirationItem = 'sin aspiración';
+    if (noAspiration && observed !== 'no requiere aspiración ni presenta secreciones') observed = [noAspiration, observed].filter(Boolean).join(', ');
     // La aspiración va al final de la lista para que su "y" interna no se confunda con el cierre de la enumeración.
     const detail = [...techniques, sample, aspirationItem].filter((x): x is string => !!x);
     items.push(`kinesioterapia respiratoria${sessions(ktr.length)}${detail.length > 0 ? ` con ${joinEs(detail)}` : ''}${observed ? `, ${observed}` : ''}${oxygen.length > 0 ? `, con aporte de oxígeno por ${joinEs(oxygen)}` : ''}`);
