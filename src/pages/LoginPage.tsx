@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../contexts/AppContext';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
+import { ChristmasLogo, isChristmasWeek } from '../components/ChristmasLogo';
 
 // `client.ts` redirige acá con `?sessionExpired=1` cuando una sesión activa
 // deja de ser válida (token vencido o invalidado) — para que la persona
@@ -21,6 +22,7 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [sessionExpired] = useState(hadExpiredSession);
+  const christmas = isChristmasWeek();
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -45,7 +47,14 @@ export function LoginPage() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <img src="/logo2_kinetrack.png" alt="KineTrack Logo" className="w-22 h-22 mx-auto mb-1 object-contain" />
+          {christmas ? (
+            <ChristmasLogo>
+              <img src="/logo2_kinetrack.png" alt="KineTrack Logo" className="w-22 h-22 mx-auto object-contain" />
+            </ChristmasLogo>
+          ) : (
+            <img src="/logo2_kinetrack.png" alt="KineTrack Logo" className="w-22 h-22 mx-auto mb-1 object-contain" />
+          )}
+          {christmas && <p className="font-bold text-red-700 text-lg mb-0.5">¡Felices fiestas!</p>}
           <p className="text-gray-600">Seguimiento clínico inteligente para kinesiología en UCI</p>
         </div>
 
