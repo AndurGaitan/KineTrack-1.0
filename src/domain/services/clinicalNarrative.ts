@@ -378,15 +378,17 @@ function joinEs(items: string[]): string {
   return `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
 }
 
-/** "con aspiración" / "sin aspiración" / "aspiración en 1 de 2 sesiones" — solo de las sesiones donde se indicó. */
+/** "con aspiración" / "no requiere aspiración" / "aspiración en 1 de 2 sesiones" — solo de las sesiones donde se indicó. */
+export const NO_ASPIRATION = 'no requiere aspiración';
+
 export function describeAspiration(list: Prestacion[]): string | undefined {
   const indicated = list.filter((p) => p.aspirated !== undefined);
   if (indicated.length === 0) return undefined;
   const withAspiration = indicated.filter((p) => p.aspirated).length;
   // Si en alguna sesión no se indicó, se cuenta sobre el total para no dar a entender que fueron todas.
   if (withAspiration === list.length) return 'con aspiración de secreciones';
-  if (withAspiration === 0 && indicated.length === list.length) return 'sin aspiración de secreciones';
-  if (withAspiration === 0) return `sin aspiración en ${indicated.length} de ${list.length} sesiones`;
+  if (withAspiration === 0 && indicated.length === list.length) return NO_ASPIRATION;
+  if (withAspiration === 0) return `${NO_ASPIRATION} en ${indicated.length} de ${list.length} sesiones`;
   return `aspiración en ${withAspiration} de ${list.length} sesiones`;
 }
 
