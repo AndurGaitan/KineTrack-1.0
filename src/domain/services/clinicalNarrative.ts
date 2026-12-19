@@ -288,6 +288,8 @@ export interface TrachNarrativeInput {
   episode?: SupportEpisode;
   /** Pase diario: no avisar "sin seguimiento cargado" cuando hoy no hubo nada. */
   omitEmptyNotice?: boolean;
+  /** Evolución: sin cantidad de días (el dato queda para el pase y el sistema). */
+  omitDays?: boolean;
 }
 
 function latestOf<T>(records: TrachRecord[], pick: (r: TrachRecord) => T | undefined): T | undefined {
@@ -305,7 +307,7 @@ function narrateTraqueostomia(input: TrachNarrativeInput): string {
 
   const hours = hoursFreeOfVmi(episode, now);
   const freeDays = hours !== undefined ? Math.floor(hours / 24) : 0;
-  const freeText = hours !== undefined ? `, ${freeDays} ${freeDays === 1 ? 'día libre' : 'días libres'} de VMI` : '';
+  const freeText = hours !== undefined && !input.omitDays ? `, ${freeDays} ${freeDays === 1 ? 'día libre' : 'días libres'} de VMI` : '';
   parts.push(`Traqueostomizado, en respiración espontánea${freeText}.`);
 
   // Estado: lo último que se sabe de cada ítem (una actualización puede traer solo algunos).
