@@ -27,9 +27,9 @@ import {
 import { calculateEpisodeDuration } from './episodeService';
 import { daysAgoText } from '../../utils/supportDays';
 import { ktmTypeLabels, ktrTechniqueLabels, oxygenDeviceInline, respiratorySampleLabels } from '../../utils/prestacionLabels';
-import { formatSVDuration, svInterruptionReasonLabels, svModalityShortLabels } from '../../utils/spontaneousVentilation';
+import { formatSVDuration } from '../../utils/spontaneousVentilation';
 import { interfaceTypes, nivModes, nivUsageText, skinIntegrityOptions } from '../../utils/nivEducation';
-import { formatRass, mobilizationLevels, rassLevels, ventModes, weaningStatuses } from '../../utils/vmiEducation';
+import { formatRass, mobilizationLevels, ventModes, weaningStatuses } from '../../utils/vmiEducation';
 import {
   aspirationBlocks,
   cuffStatusLabels,
@@ -158,8 +158,8 @@ function narrateImv(record: VMIRecord): string {
   const mech = [
     // vtPerKg / drivingPressure vienen en 0 cuando falta el dato con el que se calculan.
     record.vtPerKg > 0 ? `Vt/kg ${record.vtPerKg}` : undefined,
-    record.plateauPressure != null ? `Pplat ${record.plateauPressure}${record.plateauPressure > 30 ? ' (elevada)' : ''}` : undefined,
-    record.drivingPressure > 0 ? `driving pressure ${record.drivingPressure}${record.drivingPressure > 15 ? ' (elevada)' : ''}` : undefined,
+    record.plateauPressure != null ? `Pplat ${record.plateauPressure}` : undefined,
+    record.drivingPressure > 0 ? `driving pressure ${record.drivingPressure}` : undefined,
     record.compliance != null ? `compliance ${record.compliance}` : undefined,
     record.mechanicalPower != null ? `mechanical power ${record.mechanicalPower}` : undefined,
   ]
@@ -185,8 +185,7 @@ function narrateImv(record: VMIRecord): string {
   }
 
   if (record.rass != null) {
-    const rassLabel = rassLevels.find((l) => l.value === record.rass)?.label;
-    parts.push(`RASS ${formatRass(record.rass)}${rassLabel ? ` (${rassLabel.toLowerCase()})` : ''}.`);
+    parts.push(`RASS ${formatRass(record.rass)}.`);
   }
 
   const weaningLabel = weaningStatuses.find((w) => w.value === record.weaningStatus)?.label || record.weaningStatus;
@@ -289,6 +288,8 @@ export interface TrachNarrativeInput {
   episode?: SupportEpisode;
   /** Pase diario: no avisar "sin seguimiento cargado" cuando hoy no hubo nada. */
   omitEmptyNotice?: boolean;
+  /** Evolución: sin cantidad de días (el dato queda para el pase y el sistema). */
+  omitDays?: boolean;
 }
 
 function latestOf<T>(records: TrachRecord[], pick: (r: TrachRecord) => T | undefined): T | undefined {
@@ -306,7 +307,7 @@ function narrateTraqueostomia(input: TrachNarrativeInput): string {
 
   const hours = hoursFreeOfVmi(episode, now);
   const freeDays = hours !== undefined ? Math.floor(hours / 24) : 0;
-  const freeText = hours !== undefined ? `, ${freeDays} ${freeDays === 1 ? 'día libre' : 'días libres'} de VMI` : '';
+  const freeText = hours !== undefined && !input.omitDays ? `, ${freeDays} ${freeDays === 1 ? 'día libre' : 'días libres'} de VMI` : '';
   parts.push(`Traqueostomizado, en respiración espontánea${freeText}.`);
 
   // Estado: lo último que se sabe de cada ítem (una actualización puede traer solo algunos).
@@ -525,19 +526,12 @@ export interface SpontaneousVentilationNarrativeInput {
 export function narrateSpontaneousVentilation(input: SpontaneousVentilationNarrativeInput | undefined, periodPhrase: string): string | undefined {
   if (!input || input.periods.length === 0) return undefined;
   const { hours, periods } = input;
-  const modalities = [...new Set(periods.map((p) => svModalityShortLabels[p.modality]))];
   const count = periods.length;
-  const parts = [
-    `${periodPhrase} realizó ${formatSVDuration(hours)} de ventilación espontánea por traqueostomía (${count} ${count === 1 ? 'período' : 'períodos'}: ${joinEs(modalities)}).`,
-  ];
+  const parts = [`${periodPhrase} realizó ${formatSVDuration(hours)} de ventilación espontánea por traqueostomía.`];
 
   const notTolerated = periods.filter((p) => p.tolerated === false);
   if (notTolerated.length > 0) {
-    const reasons = [...new Set(notTolerated.map((p) => p.interruptionReason).filter((r): r is NonNullable<typeof r> => !!r))];
-    const reasonText = reasons.length > 0 ? ` (${joinEs(reasons.map((r) => svInterruptionReasonLabels[r].toLowerCase()))})` : '';
-    parts.push(
-      notTolerated.length === 1 ? `Un período no se toleró${reasonText}.` : `${notTolerated.length} períodos no se toleraron${reasonText}.`
-    );
+    parts.push(notTolerated.length === 1 ? 'Un período no se toleró.' : `${notTolerated.length} períodos no se toleraron.`);
   } else if (periods.every((p) => p.tolerated === true)) {
     parts.push(count === 1 ? 'Lo toleró.' : 'Los toleró.');
   }

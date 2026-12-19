@@ -11,11 +11,10 @@
 import { AirwayEvent, ExtubationReadiness, GcsAssessment, HFNCRecord, MobilizationContraindication, MobilizationStart, MrcAssessment, NIVRecord, OxygenRecord, Patient, Prestacion, PveDecision, SupportEpisode, VMIRecord } from '../../types';
 import { oxygenDeviceInline, ktrTechniqueLabels, ktmTypeLabels } from '../../utils/prestacionLabels';
 import { ventilatoryMechanicsSentence } from '../../utils/ventilatoryMechanics';
-import { calendarDaysBetween, daysAgoText } from '../../utils/supportDays';
 import { dayWithWeekday } from '../../utils/vmiDays';
 import { gcsSentence } from '../../utils/gcs';
 import { readinessSentence } from '../../utils/extubationReadiness';
-import { formatRass, mobilizationLevels, rassLevels } from '../../utils/vmiEducation';
+import { formatRass } from '../../utils/vmiEducation';
 import { pveReasonLabel } from '../../components/PveDecisionForm';
 import { nivModeShort, nivUsageText } from '../../utils/nivEducation';
 import {
@@ -26,7 +25,6 @@ import {
   describeAspiration,
   describeRespiratorySample,
   describeSecretionTraits,
-  mrcStatusLabels,
   narrateSpontaneousVentilation,
   narrateSupport,
 } from './clinicalNarrative';
@@ -99,12 +97,6 @@ function lowerFirst(text: string): string {
   return /[A-ZÁÉÍÓÚÑ]/.test(first.slice(1)) || first === first.toUpperCase() ? text : text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-/** "hace 2 días" / "desde hoy": siempre en días de calendario, nunca en horas. */
-function durationText(startAt: string | undefined, now: Date): string | undefined {
-  if (!startAt) return undefined;
-  return daysAgoText(calendarDaysBetween(startAt, now));
-}
-
 const supportPlain: Record<Patient['supportType'], string> = {
   imv: 'ventilación mecánica invasiva',
   niv: 'ventilación mecánica no invasiva',
@@ -125,15 +117,15 @@ function introSentences(patient: Patient): string[] {
   return patient.admissionDiagnosis ? [first, `Ingresó con diagnóstico de ${plainCase(patient.admissionDiagnosis)}.`] : [first];
 }
 
-/** Pasadas las 48 h sin VMI deja de ser una prueba de ventilación espontánea y pasa a contarse en días sin VMI. */
+/** Pasadas las 48 h sin VMI deja de ser una prueba de ventilación espontánea. La evolución no lleva cantidad de días. */
 const SPONTANEOUS_TRIAL_HOURS = 48;
 
 /**
  * "Con cánula de traqueostomía." — va antes del soporte; el soporte "traqueostomía" (registros viejos) ya lo dice.
  * Si salió de la VMI, se une en una sola oración: "Con cánula de traqueostomía, actualmente en prueba de ventilación
- * espontánea." (hasta 48 h) o "…actualmente 3 días sin ventilación mecánica invasiva." (más de 48 h).
+ * espontánea." (hasta 48 h) o "…actualmente sin ventilación mecánica invasiva." (más de 48 h).
  */
-function airwaySentence(patient: Patient, now: Date, vmiOff?: { days: number; endedAt: string }): string[] {
+function airwaySentence(patient: Patient, now: Date, vmiOff?: { endedAt: string }): string[] {
   if (patient.decannulatedAt) {
     // Se informa mientras es reciente; después deja de ser un dato de la evolución.
     return recentlyDecannulated(patient, now) ? [`Decanulado el ${dayWithWeekday(patient.decannulatedAt, true)}.`] : [];
@@ -142,22 +134,19 @@ function airwaySentence(patient: Patient, now: Date, vmiOff?: { days: number; en
   if (vmiOff) {
     const hours = Math.max(0, (now.getTime() - new Date(vmiOff.endedAt).getTime()) / 3_600_000);
     if (hours <= SPONTANEOUS_TRIAL_HOURS) return [`Con cánula de traqueostomía, actualmente en prueba de ventilación espontánea.`];
-    return [`Con cánula de traqueostomía, actualmente ${vmiOff.days} ${vmiOff.days === 1 ? 'día' : 'días'} sin ventilación mecánica invasiva.`];
+    return ['Con cánula de traqueostomía, actualmente sin ventilación mecánica invasiva.'];
   }
   return ['Con cánula de traqueostomía.'];
 }
 
-/** La oración de días sin VMI ya va dentro de la de la cánula cuando hay traqueostomía. */
-function vmiOffInAirway(patient: Patient): boolean {
-  return patient.airwayType === 'traqueostomia' && !patient.decannulatedAt && patient.supportType !== 'traqueostomia';
-}
+
 
 function pveSentences(decisions: PveDecision[]): string[] {
   return decisions.map((d) => {
     if (d.decision === 'realizada') {
       const mode = d.sbtType === 'psv' ? ' en presión de soporte' : d.sbtType === 'cpap' ? ' en CPAP' : d.sbtType === 't-piece' ? ' con tubo en T' : '';
       const duration = d.durationMinutes ? ` de ${d.durationMinutes} minutos` : '';
-      const result = d.sbtResult === 'success' ? ', con resultado exitoso' : d.sbtResult === 'failure' ? `, con resultado fallido${d.failureReason ? ` (${d.failureReason})` : ''}` : '';
+      const result = d.sbtResult === 'success' ? ', con resultado exitoso' : d.sbtResult === 'failure' ? `, con resultado fallido` : '';
       return `se realizó la prueba de ventilación espontánea${duration}${mode}${result}`;
     }
     const reason = pveReasonLabel(d.decision, d.reason);
@@ -167,7 +156,7 @@ function pveSentences(decisions: PveDecision[]): string[] {
   });
 }
 
-function imvSentences(r: VMIRecord, dur: string | undefined, decisions: PveDecision[]): string[] {
+function imvSentences(r: VMIRecord, decisions: PveDecision[]): string[] {
   const out: string[] = [];
   const mode = r.ventMode === 'VC' ? 'VCV' : r.ventMode === 'PC' ? 'PCV' : 'PSV';
   const setParam =
@@ -181,14 +170,14 @@ function imvSentences(r: VMIRecord, dur: string | undefined, decisions: PveDecis
   const params = [`PEEP ${r.peep}`, `FiO₂ ${r.fio2}%`];
   if (r.respiratoryRate != null) params.push(`frecuencia respiratoria de ${r.respiratoryRate} rpm`);
   if (r.spo2 != null) params.push(`SpO₂ de ${r.spo2}%`);
-  out.push(`Se encuentra en ventilación mecánica invasiva${dur ? ` ${dur}` : ''}, en modo ${mode}${setParam}, ${joinEs(params)}.`);
+  out.push(`Se encuentra en ventilación mecánica invasiva, en modo ${mode}${setParam}, ${joinEs(params)}.`);
 
   const mech = [
-    r.plateauPressure != null ? `presión meseta de ${r.plateauPressure} cmH₂O${r.plateauPressure > 30 ? ' (elevada)' : ''}` : undefined,
-    r.drivingPressure > 0 ? `driving pressure de ${num(r.drivingPressure)}${r.drivingPressure > 15 ? ' (elevada)' : ''}` : undefined,
-    r.vtPerKg > 0 ? `Vt/kg de ${num(r.vtPerKg)}${r.vtPerKg > 8 ? ' (elevado)' : ''}` : undefined,
+    r.plateauPressure != null ? `presión meseta de ${r.plateauPressure} cmH₂O` : undefined,
+    r.drivingPressure > 0 ? `driving pressure de ${num(r.drivingPressure)}` : undefined,
+    r.vtPerKg > 0 ? `Vt/kg de ${num(r.vtPerKg)}` : undefined,
     r.compliance != null ? `compliance estática de ${num(r.compliance)}` : undefined,
-    r.mechanicalPower != null ? `mechanical power de ${num(r.mechanicalPower)} J/min${r.mechanicalPower > 17 ? ' (elevado)' : ''}` : undefined,
+    r.mechanicalPower != null ? `mechanical power de ${num(r.mechanicalPower)} J/min` : undefined,
   ].filter((x): x is string => !!x);
   if (mech.length > 0) out.push(`Presenta ${joinEs(mech)}.`);
 
@@ -202,8 +191,7 @@ function imvSentences(r: VMIRecord, dur: string | undefined, decisions: PveDecis
   if (gas.length > 0) out.push(`En la gasometría arterial: ${gas.join(', ')}${r.pfRatio != null ? `, con relación PaO₂/FiO₂ de ${r.pfRatio}` : ''}.`);
 
   if (r.rass != null) {
-    const label = rassLevels.find((l) => l.value === r.rass)?.label;
-    out.push(`Nivel de sedación RASS ${formatRass(r.rass)}${label ? ` (${label.toLowerCase()})` : ''}.`);
+    out.push(`Nivel de sedación RASS ${formatRass(r.rass)}.`);
   }
   if (r.hasAsynchrony) {
     const freq = r.asynchronyFrequency === 'rare' ? ' raras' : r.asynchronyFrequency === 'occasional' ? ' ocasionales' : r.asynchronyFrequency === 'frequent' ? ' frecuentes' : '';
@@ -229,12 +217,11 @@ function imvSentences(r: VMIRecord, dur: string | undefined, decisions: PveDecis
   if ((r.weaningStatus === 'sbt-trial' || (r.weaningStatus === 'not-candidate' && noCriteria)) && pve.length > 0) out.push(`${pve.join('; ').replace(/^./, (c) => c.toUpperCase())}.`);
   else out.push(`${status}${pve.length > 0 ? `; ${pve.join('; ')}` : ''}.`);
 
-  const level = mobilizationLevels.find((m) => m.value === r.mobilizationLevel)?.description;
-  if (level) out.push(`Movilización nivel ${r.mobilizationLevel} (${level.toLowerCase()})${r.mobilizationBarrier ? `, con barrera: ${r.mobilizationBarrier}` : ''}.`);
+  if (r.mobilizationLevel != null) out.push(`Movilización nivel ${r.mobilizationLevel}${r.mobilizationBarrier ? `, con barrera: ${r.mobilizationBarrier}` : ''}.`);
   return out;
 }
 
-function nivSentences(r: NIVRecord, dur: string | undefined): string[] {
+function nivSentences(r: NIVRecord): string[] {
   const out: string[] = [];
   const mode = nivModeShort[r.mode] ?? (r.modeOther ?? 'otro modo');
   const iface =
@@ -243,24 +230,22 @@ function nivSentences(r: NIVRecord, dur: string | undefined): string[] {
   if (r.leak != null) params.push(`fuga de ${r.leak} l/min`);
   params.push(`frecuencia respiratoria de ${r.respiratoryRate} rpm`);
   if (r.spo2 != null) params.push(`SpO₂ de ${r.spo2}%`);
-  out.push(`Se encuentra en ventilación mecánica no invasiva${dur ? ` ${dur}` : ''}${r.mode === 'vni' ? '' : `, en modo ${mode}`} con ${iface}, ${joinEs(params)}.`);
-  if (r.hacorScore != null && r.hacorRisk) out.push(`HACOR ${r.hacorScore} (riesgo ${r.hacorRisk === 'low' ? 'bajo' : r.hacorRisk === 'medium' ? 'medio' : 'alto'}).`);
+  out.push(`Se encuentra en ventilación mecánica no invasiva${r.mode === 'vni' ? '' : `, en modo ${mode}`} con ${iface}, ${joinEs(params)}.`);
+  if (r.hacorScore != null) out.push(`HACOR ${r.hacorScore}.`);
   const gas = [r.ph != null ? `pH ${num(r.ph)}` : undefined, r.paco2 != null ? `PaCO₂ ${num(r.paco2)}` : undefined, r.pao2 != null ? `PaO₂ ${num(r.pao2)}` : undefined, r.hco3 != null ? `HCO₃ ${num(r.hco3)}` : undefined].filter((x): x is string => !!x);
   if (gas.length > 0) out.push(`En la gasometría arterial: ${gas.join(', ')}.`);
   const skin = ({ 'no-lesions': 'sin lesiones', 'mild-erythema': 'con eritema leve', 'pressure-injury-1-2': 'con lesión por presión grado I-II', 'severe-injury': 'con lesión grave' } as Record<string, string>)[r.skinIntegrity];
-  out.push(`La piel se encuentra ${skin ?? r.skinIntegrity}${r.skinNotes ? ` (${r.skinNotes})` : ''}.`);
-  if (r.previousIMVDays) out.push(`Cuenta con ${r.previousIMVDays} ${r.previousIMVDays === 1 ? 'día' : 'días'} previos de ventilación mecánica invasiva.`);
+  out.push(`La piel se encuentra ${skin ?? r.skinIntegrity}.`);
   if (r.usage24h) out.push(`Utiliza la ventilación no invasiva ${nivUsageText[r.usage24h]}.`);
   if (r.ventilatoryMechanics) out.push(ventilatoryMechanicsSentence(r.ventilatoryMechanics));
   return out;
 }
 
-function hfncSentences(r: HFNCRecord, dur: string | undefined): string[] {
-  const risk = r.roxRisk === 'low' ? 'bajo riesgo de fracaso' : r.roxRisk === 'medium' ? 'riesgo moderado de fracaso' : 'alto riesgo de fracaso';
+function hfncSentences(r: HFNCRecord): string[] {
   return [
-    `Se encuentra con cánula nasal de alto flujo${dur ? ` ${dur}` : ''}, a ${r.flow} l/min con FiO₂ ${r.fio2}%, SpO₂ de ${r.spo2}% y frecuencia respiratoria de ${r.respiratoryRate} rpm, con índice ROX de ${num(r.roxIndex)} (${risk}).`,
+    `Se encuentra con cánula nasal de alto flujo, a ${r.flow} l/min con FiO₂ ${r.fio2}%, SpO₂ de ${r.spo2}% y frecuencia respiratoria de ${r.respiratoryRate} rpm, con índice ROX de ${num(r.roxIndex)}.`,
     // El estado de la cánula y la humidificación normal no se informan; solo un problema de humidificación.
-    ...(r.humidificationWorking ? [] : [`La humidificación presenta un problema${r.humidificationIssue ? ` (${r.humidificationIssue})` : ''}.`]),
+    ...(r.humidificationWorking ? [] : [`La humidificación presenta un problema.`]),
     ...(r.ventilatoryMechanics ? [ventilatoryMechanicsSentence(r.ventilatoryMechanics)] : []),
   ];
 }
@@ -275,30 +260,21 @@ function oxygenSentences(r: OxygenRecord): string[] {
   ];
 }
 
-function supportSentences(input: NarrativeHandoffInput, now: Date): string[] {
-  const { patient, activeEpisode, latestSupportRecord: latest, trach, oxygenRecord, pveDecisions = [] } = input;
-  const dur = durationText(activeEpisode?.startAt, now);
+function supportSentences(input: NarrativeHandoffInput): string[] {
+  const { patient, latestSupportRecord: latest, trach, oxygenRecord, pveDecisions = [] } = input;
   if (patient.supportType === 'traqueostomia') {
     // Registro antiguo: el soporte sigue diciendo "traqueostomía" hasta que se cambie en la ficha.
     if (patient.decannulatedAt) return ['Se encuentra en respiración espontánea.'];
-    return trach || latest ? [narrateSupport(latest, patient, trach)] : [`Se encuentra con ${supportPlain.traqueostomia} ${dur ?? ''}.`.replace(' .', '.')];
+    return trach || latest ? [narrateSupport(latest, patient, trach && { ...trach, omitDays: true })] : [`Se encuentra con ${supportPlain.traqueostomia}.`];
   }
-  if (latest?.type === 'imv') return imvSentences(latest.record, dur, pveDecisions);
-  if (latest?.type === 'niv') return nivSentences(latest.record, dur);
-  if (latest?.type === 'hfnc') return hfncSentences(latest.record, dur);
+  if (latest?.type === 'imv') return imvSentences(latest.record, pveDecisions);
+  if (latest?.type === 'niv') return nivSentences(latest.record);
+  if (latest?.type === 'hfnc') return hfncSentences(latest.record);
   if (oxygenRecord) return oxygenSentences(oxygenRecord);
   // Sin registro de parámetros en el período: se informa el soporte actual y, en VMI, las decisiones de PVE.
-  // En oxígeno convencional y aire ambiente no se informa desde cuándo.
-  const showDuration = patient.supportType !== 'conventional-oxygen' && patient.supportType !== 'room-air';
-  const out = [`Se encuentra en ${supportPlain[patient.supportType]}${showDuration && dur ? ` ${dur}` : ''}.`];
+  const out = [`Se encuentra en ${supportPlain[patient.supportType]}.`];
   if (patient.supportType === 'imv' && pveDecisions.length > 0) out.push(`${pveSentences(pveDecisions).join('; ').replace(/^./, (c) => c.toUpperCase())}.`);
   return out;
-}
-
-/** "Lleva 3 días sin ventilación mecánica invasiva, desde el sábado 21/11." */
-function vmiOffSentence(off: { days: number; endedAt: string }): string {
-  if (off.days === 0) return 'Se desvinculó hoy de la ventilación mecánica invasiva.';
-  return `Lleva ${off.days === 1 ? '1 día' : `${off.days} días`} sin ventilación mecánica invasiva, desde el ${dayWithWeekday(off.endedAt, true)}.`;
 }
 
 function mobilizationSentence(input: NarrativeHandoffInput): string | undefined {
@@ -315,7 +291,7 @@ function eventsSentence(input: NarrativeHandoffInput): string | undefined {
     items.push(e.type === 'extubacion' ? `extubación${e.classification ? ` ${e.classification}` : ''}` : e.type === 'destete-vni' ? 'destete de la ventilación no invasiva' : 'destete de la cánula nasal de alto flujo');
   }
   for (const ep of [...(input.episodeChanges ?? [])].sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())) {
-    items.push(`cambio de soporte a ${supportPlain[ep.supportType]}${ep.reason ? ` (${plainCase(ep.reason)})` : ''}`);
+    items.push(`cambio de soporte a ${supportPlain[ep.supportType]}`);
   }
   return items.length > 0 ? `Se registró ${joinEs(items)}.` : undefined;
 }
@@ -371,8 +347,7 @@ function prestacionesSentences(input: NarrativeHandoffInput): string[] {
   const notes = prestaciones.map((p) => p.notes).filter((n): n is string => !!n);
   if (notes.length > 0) out.push(`Observaciones: ${notes.join('; ')}.`);
   if (mrcAssessment) {
-    const status = mrcStatusLabels[mrcAssessment.status] ?? mrcAssessment.status;
-    out.push(`Se realizó evaluación MRC con ${mrcAssessment.totalScore != null ? `puntaje de ${mrcAssessment.totalScore}/60` : 'puntaje no calculado'}${mrcAssessment.status === 'evaluable' ? '' : ` (${status.toLowerCase()})`}${mrcAssessment.daucicConfirmed ? ', con diagnóstico de DAUCI confirmado' : ''}.`);
+    out.push(`Se realizó evaluación MRC con ${mrcAssessment.totalScore != null ? `puntaje de ${mrcAssessment.totalScore}/60` : 'puntaje no calculado'}${mrcAssessment.daucicConfirmed ? ', con diagnóstico de DAUCI confirmado' : ''}.`);
   }
   return out;
 }
@@ -382,12 +357,10 @@ export function buildNarrativeEvolution(input: NarrativeHandoffInput, now: Date 
   const sentences = [
     ...introSentences(input.patient),
     ...airwaySentence(input.patient, now, input.vmiOff),
-    ...supportSentences(input, now),
+    ...supportSentences(input),
     input.decannulation,
     // Solo mientras sigue en VMI: después de extubar ya no describe al paciente.
     input.extubationReadiness && input.patient.supportType === 'imv' ? readinessSentence(input.extubationReadiness.data) : undefined,
-    ...(input.vmiOff && !vmiOffInAirway(input.patient) ? [vmiOffSentence(input.vmiOff)] : []),
-    ...(input.daysSinceNiv != null ? [`Sin ventilación no invasiva desde hace ${input.daysSinceNiv === 0 ? 'menos de un día' : input.daysSinceNiv === 1 ? '1 día' : `${input.daysSinceNiv} días`}.`] : []),
     input.gcsAssessment ? gcsSentence(input.gcsAssessment) : undefined,
     mobilizationSentence(input),
     eventsSentence(input),
