@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { PveDecisionKind, PveSbtType, WeaningStatus } from '../types';
 import type { CreatePveDecisionInput } from '../api/pveDecisionsApi';
 
@@ -73,6 +74,8 @@ export interface PveDraft {
   /** Minutos elegidos ('30' o '120'). */
   duration: string;
   failureReason: string;
+  /** PImáx en cmH₂O, sin signo. Opcional. */
+  pimax: string;
 }
 
 export const emptyPveDraft: PveDraft = {
@@ -82,6 +85,7 @@ export const emptyPveDraft: PveDraft = {
   sbtResult: '',
   duration: '',
   failureReason: '',
+  pimax: '',
 };
 
 /** Qué falta para poder guardar el borrador (null si está completo o si no se eligió ninguna decisión). */
@@ -93,6 +97,7 @@ export function pveDraftError(d: PveDraft): string | null {
     if (!d.sbtResult) return 'Indicá el resultado de la PVE';
     // En una fallida no se pide la duración: se interrumpe antes y no se guarda un tiempo que nadie midió.
     if (d.sbtResult === 'success' && !d.duration) return 'Indicá la duración de la PVE';
+    if (d.pimax && (Number(d.pimax) < 1 || Number(d.pimax) > 150)) return 'La PImáx va de 1 a 150';
     return null;
   }
   return d.reason.trim() ? null : d.decision === 'contraindicada' ? 'Indicá por qué no cumple criterios' : 'Indicá por qué no se realizó';
@@ -109,6 +114,7 @@ export function pveDraftToInput(d: PveDraft, patientId: string, timestamp?: stri
       sbtResult: d.sbtResult || undefined,
       durationMinutes: d.sbtResult === 'success' ? Number(d.duration) : undefined,
       failureReason: d.sbtResult === 'failure' && d.failureReason.trim() ? d.failureReason.trim() : undefined,
+      pimax: d.pimax ? Number(d.pimax) : undefined,
     };
   }
   return { patientId, timestamp, decision: d.decision, reason: d.reason.trim() };
@@ -139,6 +145,7 @@ export function PveDecisionForm({
   /** Permite volver a "sin decisión" (en la monitorización es opcional). */
   allowClear?: boolean;
 }) {
+  const [showPimax, setShowPimax] = useState(false);
   const error = pveDraftError(value);
 
   return (
@@ -243,6 +250,28 @@ export function PveDecisionForm({
                 onChange={(e) => onChange({ ...value, failureReason: e.target.value })}
               />
             </div>
+          )}
+          {showPimax || value.pimax ? (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="pimax">
+                PImáx (cmH₂O)
+              </label>
+              <div className="flex items-center gap-2">
+                <span className="text-xl font-semibold text-gray-700" aria-hidden="true">−</span>
+                <input
+                  id="pimax"
+                  className={fieldClass}
+                  inputMode="numeric"
+                  autoFocus={showPimax}
+                  value={value.pimax}
+                  onChange={(e) => onChange({ ...value, pimax: e.target.value.replace(/\D/g, '').slice(0, 3) })}
+                />
+              </div>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setShowPimax(true)} className="text-sm font-medium text-blue-700 underline min-h-[32px]">
+              Agregar PImáx (opcional)
+            </button>
           )}
         </div>
       )}

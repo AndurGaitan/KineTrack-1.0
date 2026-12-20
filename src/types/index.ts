@@ -549,6 +549,8 @@ export interface PveDecision {
   failureReason?: string;
   durationMinutes?: number;
   notes?: string;
+  /** PImáx en cmH₂O, sin signo (solo PVE realizada). */
+  pimax?: number;
 }
 
 export interface MobilizationStart {
