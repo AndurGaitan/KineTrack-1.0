@@ -14,11 +14,12 @@ import { CareFrequencyCard } from '../components/CareFrequencyCard';
 import { AdmissionSeverityCard } from '../components/AdmissionSeverityCard';
 import { wasVentilated } from '../utils/admissionSeverity';
 import { isWardSector } from '../utils/careFrequency';
-import { EditIcon, BedDoubleIcon, ActivityIcon, WindIcon, DropletIcon, ChevronDownIcon, ChevronUpIcon, RepeatIcon, XCircleIcon, ClipboardPlusIcon, ClipboardListIcon, BrainIcon, StethoscopeIcon, EyeIcon } from 'lucide-react';
+import { EditIcon, BedDoubleIcon, ActivityIcon, WindIcon, DropletIcon, ChevronDownIcon, ChevronUpIcon, RepeatIcon, XCircleIcon, ClipboardPlusIcon, ClipboardListIcon, BrainIcon, StethoscopeIcon, EyeIcon, GaugeIcon } from 'lucide-react';
 import { SupportType, ClosureReason, AirwayEventInput } from '../types';
 import { calendarDaysBetween, daysSpanText } from '../utils/supportDays';
 import { notifySuccess } from '../utils/notify';
 import { gcsAppliesTo } from '../utils/gcs';
+import { cuffAppliesTo } from '../utils/cuff';
 import { ExtubationReadinessCard } from '../components/ExtubationReadinessCard';
 const supportTypeLabels = {
   imv: 'VMI',
@@ -574,6 +575,11 @@ export function PatientDetailPage() {
       description: 'Praxias, reflejos, voz y tolerancia con alimentos',
       icon: StethoscopeIcon,
       onClick: () => navigate(`/patient/${patient.id}/deglucion/new`)
+    }] : []), ...(cuffAppliesTo(patient) ? [{
+      label: 'Control del manguito',
+      description: 'Presión del balón de neumotaponamiento',
+      icon: GaugeIcon,
+      onClick: () => navigate(`/patient/${patient.id}/manguito/new`)
     }] : []), {
       label: 'Evaluación MRC',
       description: 'Fuerza muscular (DAUCI) — Glasgow, PEmax, deglución',

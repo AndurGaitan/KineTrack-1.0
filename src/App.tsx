@@ -27,6 +27,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { PrestacionFormPage } from './pages/PrestacionFormPage';
 import { MrcAssessmentFormPage } from './pages/MrcAssessmentFormPage';
 import { GcsFormPage } from './pages/GcsFormPage';
+import { CuffCheckPage } from './pages/CuffCheckPage';
 import { SwallowingAssessmentPage } from './pages/SwallowingAssessmentPage';
 import { PaseDeGuardiaPage } from './pages/PaseDeGuardiaPage';
 import { PaseGeneralPage } from './pages/PaseGeneralPage';
@@ -199,6 +200,9 @@ function AppRoutes() {
           </ProtectedRoute>} />
       <Route path="/patient/:patientId/glasgow/new" element={<ProtectedRoute>
             <GcsFormPage />
+          </ProtectedRoute>} />
+      <Route path="/patient/:patientId/manguito/new" element={<ProtectedRoute>
+            <CuffCheckPage />
           </ProtectedRoute>} />
       <Route path="/patient/:patientId/aptitud-extubacion" element={<ProtectedRoute>
             <ExtubationReadinessPage />
