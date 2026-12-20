@@ -110,6 +110,7 @@ export function describePve(d: PveDecision): string {
       d.durationMinutes ? `${d.durationMinutes} min` : undefined,
       d.sbtResult === 'success' ? 'exitosa' : d.sbtResult === 'failure' ? 'fallida' : undefined,
       d.failureReason,
+      d.pimax ? `PImáx −${d.pimax}` : undefined,
     ].filter(Boolean);
     return details.length > 0 ? `PVE realizada (${details.join(', ')})` : 'PVE realizada';
   }

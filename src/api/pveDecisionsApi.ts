@@ -10,6 +10,8 @@ export type CreatePveDecisionInput = {
   sbtResult?: 'success' | 'failure';
   failureReason?: string;
   durationMinutes?: number;
+  /** cmH₂O, sin signo. */
+  pimax?: number;
   notes?: string;
 };
 

@@ -158,6 +158,12 @@ function pveSentences(decisions: PveDecision[]): string[] {
   });
 }
 
+/** Se informa el valor, sin interpretarlo. Si en el período hay varias, la última. */
+function pimaxSentence(decisions: PveDecision[]): string | undefined {
+  const last = [...decisions].reverse().find((d) => d.pimax);
+  return last ? `PImáx −${last.pimax} cmH₂O.` : undefined;
+}
+
 function imvSentences(r: VMIRecord, decisions: PveDecision[]): string[] {
   const out: string[] = [];
   const mode = r.ventMode === 'VC' ? 'VCV' : r.ventMode === 'PC' ? 'PCV' : 'PSV';
@@ -218,6 +224,8 @@ function imvSentences(r: VMIRecord, decisions: PveDecision[]): string[] {
   const noCriteria = decisions.some((d) => d.decision === 'contraindicada');
   if ((r.weaningStatus === 'sbt-trial' || (r.weaningStatus === 'not-candidate' && noCriteria)) && pve.length > 0) out.push(`${pve.join('; ').replace(/^./, (c) => c.toUpperCase())}.`);
   else out.push(`${status}${pve.length > 0 ? `; ${pve.join('; ')}` : ''}.`);
+  const pimax = pimaxSentence(decisions);
+  if (pimax) out.push(pimax);
 
   if (r.mobilizationLevel != null) out.push(`Movilización nivel ${r.mobilizationLevel}${r.mobilizationBarrier ? `, con barrera: ${r.mobilizationBarrier}` : ''}.`);
   return out;
@@ -276,6 +284,8 @@ function supportSentences(input: NarrativeHandoffInput): string[] {
   // Sin registro de parámetros en el período: se informa el soporte actual y, en VMI, las decisiones de PVE.
   const out = [`Se encuentra en ${supportPlain[patient.supportType]}.`];
   if (patient.supportType === 'imv' && pveDecisions.length > 0) out.push(`${pveSentences(pveDecisions).join('; ').replace(/^./, (c) => c.toUpperCase())}.`);
+  const pimax = patient.supportType === 'imv' ? pimaxSentence(pveDecisions) : undefined;
+  if (pimax) out.push(pimax);
   return out;
 }
 

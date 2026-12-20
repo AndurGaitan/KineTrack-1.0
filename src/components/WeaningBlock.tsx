@@ -22,7 +22,8 @@ function describe(d: PveDecision): string {
     const type = pveSbtTypes.find((t) => t.value === d.sbtType)?.label ?? d.sbtType;
     const result = d.sbtResult === 'success' ? 'exitosa' : d.sbtResult === 'failure' ? 'fallida' : undefined;
     const duration = d.durationMinutes ? `${d.durationMinutes} min` : undefined;
-    return [type, duration, result, d.failureReason].filter(Boolean).join(' · ');
+    const pimax = d.pimax ? `PImáx −${d.pimax} cmH₂O` : undefined;
+    return [type, duration, result, d.failureReason, pimax].filter(Boolean).join(' · ');
   }
   return pveReasonLabel(d.decision, d.reason) ?? '';
 }
