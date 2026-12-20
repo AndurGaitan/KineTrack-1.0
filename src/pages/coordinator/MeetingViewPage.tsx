@@ -203,23 +203,21 @@ export function MeetingViewPage() {
     {
       key: 'actividad',
       node: (
-        <Slide title="Actividad del equipo" subtitle={`Prestaciones registradas ${period === 'month' ? 'en el mes en curso' : 'en los últimos 3 meses'}`}>
+        <Slide title="Actividad del equipo" subtitle={`Kinesioterapia registrada ${period === 'month' ? 'en el mes en curso' : 'en los últimos 3 meses'}`}>
           <Status error={failed} loading={!summary} onRetry={retryAll} />
           {total && (
             <>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+              <div className="grid grid-cols-2 gap-4 mb-6">
                 <Tile value={number(total.kinesioterapiaRespiratoria)} label="Kinesioterapia respiratoria" />
                 <Tile value={number(total.kinesioterapiaMotora)} label="Kinesioterapia motora" />
-                <Tile value={number(total.evaluaciones)} label="Evaluaciones" />
-                <Tile value={number(total.progresiones)} label="Progresiones del plan" />
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="bg-white border border-slate-200 rounded-2xl p-5">
                   <div className="font-bold text-slate-900">Total del período</div>
                   <div className="mt-3">
-                    <Big>{number(total.kinesioterapiaRespiratoria + total.kinesioterapiaMotora + total.evaluaciones + total.progresiones)}</Big>
+                    <Big>{number(total.kinesioterapiaRespiratoria + total.kinesioterapiaMotora)}</Big>
                   </div>
-                  <div className="text-sm text-slate-600 mt-2">prestaciones, cada una con fecha, hora y profesional</div>
+                  <div className="text-sm text-slate-600 mt-2">sesiones de kinesioterapia, cada una con fecha, hora y profesional</div>
                 </div>
                 <div className="bg-white border border-slate-200 rounded-2xl p-5">
                   <div className="font-bold text-slate-900 mb-1">Qué significa para la institución</div>
