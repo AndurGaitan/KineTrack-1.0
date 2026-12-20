@@ -9,7 +9,7 @@
  */
 import {
   AirwayEvent,
-  ExtubationReadiness, GcsAssessment,
+  ExtubationReadiness, GcsAssessment, CuffCheck,
   HFNCRecord,
   MobilizationContraindication,
   MobilizationStart,
@@ -160,6 +160,8 @@ export interface ActivitySources {
   mrc: MrcAssessment[];
   /** Valoraciones de Glasgow del paciente (se filtran al rango). */
   gcs?: GcsAssessment[];
+  /** Controles del manguito del paciente (se filtran al rango). Solo la evolución los usa. */
+  cuffChecks?: CuffCheck[];
   trachOverview?: TrachOverview | null;
   airwayEvents: AirwayEvent[];
   /** Todos los períodos de ventilación espontánea del paciente (se filtran al rango). */
@@ -189,6 +191,8 @@ export interface PatientActivity {
   mrcAssessment?: MrcAssessment;
   /** Última valoración de Glasgow del período. */
   gcsAssessment?: GcsAssessment;
+  /** Último control del manguito del período. */
+  cuffCheck?: CuffCheck;
   trach?: TrachNarrativeInput;
   /** Lo que pasó con la decanulación en el período, ya redactado. */
   decannulation?: string;
@@ -241,6 +245,10 @@ export function collectPatientActivity(
   let gcsAssessment: GcsAssessment | undefined = (src.gcs ?? [])
     .filter((g) => inPeriod(g.assessedAt) && isMine(g.evaluatedByUserId))
     .sort((a, b) => new Date(b.assessedAt).getTime() - new Date(a.assessedAt).getTime())[0];
+
+  const cuffCheck = (src.cuffChecks ?? [])
+    .filter((c) => inPeriod(c.checkedAt) && isMine(c.performedByUserId))
+    .sort((a, b) => new Date(b.checkedAt).getTime() - new Date(a.checkedAt).getTime())[0];
 
   const recordsIn = <T extends { timestamp: string; performedByUserId?: string }>(records: T[]) =>
     records.filter((r) => inPeriod(r.timestamp) && isMine(r.performedByUserId));
@@ -329,6 +337,7 @@ export function collectPatientActivity(
     prestaciones.length > 0 ||
     !!mrcAssessment ||
     !!gcsAssessment ||
+    !!cuffCheck ||
     !!latestSupportRecord ||
     !!trach ||
     !!decannulation ||
@@ -346,6 +355,7 @@ export function collectPatientActivity(
     prestaciones,
     mrcAssessment,
     gcsAssessment,
+    cuffCheck,
     trach,
     decannulation,
     daysSinceNiv: daysSinceNivEnded(src.episodes ?? [], patient.supportType),

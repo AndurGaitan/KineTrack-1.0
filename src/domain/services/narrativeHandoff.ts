@@ -8,11 +8,12 @@
  * período. No incluye pendientes. De la movilización precoz solo informa si se
  * está llevando a cabo o si no cumple criterios.
  */
-import { AirwayEvent, ExtubationReadiness, GcsAssessment, HFNCRecord, MobilizationContraindication, MobilizationStart, MrcAssessment, NIVRecord, OxygenRecord, Patient, Prestacion, PveDecision, SupportEpisode, VMIRecord } from '../../types';
+import { AirwayEvent, CuffCheck, ExtubationReadiness, GcsAssessment, HFNCRecord, MobilizationContraindication, MobilizationStart, MrcAssessment, NIVRecord, OxygenRecord, Patient, Prestacion, PveDecision, SupportEpisode, VMIRecord } from '../../types';
 import { oxygenDeviceInline, ktrTechniqueLabels, ktmTypeLabels } from '../../utils/prestacionLabels';
 import { ventilatoryMechanicsSentence } from '../../utils/ventilatoryMechanics';
 import { dayWithWeekday } from '../../utils/vmiDays';
 import { gcsSentence } from '../../utils/gcs';
+import { cuffSentence } from '../../utils/cuff';
 import { readinessSentence } from '../../utils/extubationReadiness';
 import { formatRass } from '../../utils/vmiEducation';
 import { pveReasonLabel } from '../../components/PveDecisionForm';
@@ -39,6 +40,7 @@ export interface NarrativeHandoffInput {
   periodPhrase: string;
   mrcAssessment?: MrcAssessment;
   gcsAssessment?: GcsAssessment;
+  cuffCheck?: CuffCheck;
   trach?: TrachNarrativeInput;
   decannulation?: string;
   daysSinceNiv?: number;
@@ -362,6 +364,7 @@ export function buildNarrativeEvolution(input: NarrativeHandoffInput, now: Date 
     // Solo mientras sigue en VMI: después de extubar ya no describe al paciente.
     input.extubationReadiness && input.patient.supportType === 'imv' ? readinessSentence(input.extubationReadiness.data) : undefined,
     input.gcsAssessment ? gcsSentence(input.gcsAssessment) : undefined,
+    input.cuffCheck ? cuffSentence(input.cuffCheck) : undefined,
     mobilizationSentence(input),
     eventsSentence(input),
     // Si ya se informan los días sin VMI, describir además las pruebas del turno es redundante.

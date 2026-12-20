@@ -943,3 +943,14 @@ export interface SwallowingAssessment {
   updatedAt: string;
   finalizedAt?: string;
 }
+
+/** Control del manguito (neumotaponamiento). Sin `pressure`: control del balón testigo sin medición. */
+export interface CuffCheck {
+  id: string;
+  patientId: string;
+  performedByUserId: string;
+  performedByName?: string;
+  checkedAt: string;
+  pressure?: number;
+  adjustedPressure?: number;
+}
