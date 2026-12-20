@@ -5,7 +5,7 @@ import { Header } from '../components/ui/Header';
 import { Button } from '../components/ui/Button';
 import { SaveButton } from '../components/ui/SaveButton';
 import { useFormRetry } from '../hooks/useRetry';
-import { dismissRetry, notifySuccess, offerRetry } from '../utils/notify';
+import { dismissRetry, notifyError, notifySuccess, offerRetry } from '../utils/notify';
 import { CollapsibleSection } from '../components/ui/Tooltip';
 import { VMIField, VMISelect } from '../components/VMIField';
 import { AlertPanel } from '../components/AlertPanel';
@@ -30,6 +30,7 @@ import { ChoiceChips } from '../components/ChoiceChips';
 import { PveDraft, emptyPveDraft, pveDraftError, pveDraftToInput, weaningStatusFromPve } from '../components/PveDecisionForm';
 import { WeaningBlock, pveDecisionsOfDay } from '../components/WeaningBlock';
 import { useRecordTimestamp } from '../hooks/useRecordTimestamp';
+import * as cuffApi from '../api/cuffApi';
 import { ZapIcon, EditIcon } from 'lucide-react';
 import { EducationalTooltip } from '../components/ui/Tooltip';
 import { vmiEducation } from '../utils/vmiEducation';
@@ -123,6 +124,8 @@ export function VMIEntryForm({ patient, onDone, onCancel, children, justSaved = 
   // El estado de destete del registro se deduce de ella.
   const [pveDraft, setPveDraft] = useState<PveDraft>(emptyPveDraft);
   const pveError = pveDraftError(pveDraft);
+  // Control del balón testigo: nunca viene precargado, se tilda solo si se hizo.
+  const [cuffPilot, setCuffPilot] = useState(false);
   const todaysPve = pveDecisionsOfDay(getPatientPveDecisions(patient.id), recordedAt.timestamp ? new Date(recordedAt.timestamp) : new Date());
 
   const [calculations, setCalculations] = useState(() => calculateVMI(formData));
@@ -284,6 +287,7 @@ export function VMIEntryForm({ patient, onDone, onCancel, children, justSaved = 
 
     const pveInput = pveDraftToInput(pveDraft, patient.id, recordedAt.timestamp);
     const pveSaved = pveInput ? await savePve(pveInput, todaysPve) : false;
+    if (cuffPilot) await saveCuffPilot(recordedAt.timestamp);
 
     notifySuccess(pveSaved ? 'Monitorización y PVE guardadas' : 'Monitorización VMI guardada', patient.alias);
     setSaving(false);
@@ -298,6 +302,16 @@ export function VMIEntryForm({ patient, onDone, onCancel, children, justSaved = 
     }
     for (const old of replaced) await deletePveDecision(old.id);
     return true;
+  };
+
+  /** Si falla, la monitorización ya quedó: se reintenta solo el control. */
+  const saveCuffPilot = async (checkedAt?: string): Promise<void> => {
+    try {
+      await cuffApi.createCuffCheck({ patientId: patient.id, checkedAt });
+    } catch (err) {
+      notifyError('No se pudo guardar el control del balón testigo', err);
+      offerRetry(() => void saveCuffPilot(checkedAt));
+    }
   };
 
   const toggleAsynchronyType = (type: AsynchronyType) => {
@@ -528,6 +542,11 @@ export function VMIEntryForm({ patient, onDone, onCancel, children, justSaved = 
             <h3 className="text-lg font-bold text-gray-900">Destete</h3>
             <WeaningBlock value={pveDraft} onChange={setPveDraft} existing={todaysPve} />
           </div>
+
+          <label className="flex items-center gap-3 bg-white rounded-2xl shadow-sm border border-gray-200 px-4 py-4 sm:px-6 cursor-pointer">
+            <input type="checkbox" className="w-5 h-5 shrink-0 accent-blue-600" checked={cuffPilot} onChange={e => setCuffPilot(e.target.checked)} />
+            <span className="font-semibold text-gray-900">Control de neumotaponamiento mediante balón testigo</span>
+          </label>
 
           {/* Movilización precoz, a mano debajo de los parámetros (la pasa la ficha) */}
           {children && (

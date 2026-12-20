@@ -191,7 +191,7 @@ export interface PatientActivity {
   mrcAssessment?: MrcAssessment;
   /** Última valoración de Glasgow del período. */
   gcsAssessment?: GcsAssessment;
-  /** Último control del manguito del período. */
+  /** Última medición del manguito del período o, si no hubo, el último control del balón. */
   cuffCheck?: CuffCheck;
   trach?: TrachNarrativeInput;
   /** Lo que pasó con la decanulación en el período, ya redactado. */
@@ -246,9 +246,11 @@ export function collectPatientActivity(
     .filter((g) => inPeriod(g.assessedAt) && isMine(g.evaluatedByUserId))
     .sort((a, b) => new Date(b.assessedAt).getTime() - new Date(a.assessedAt).getTime())[0];
 
-  const cuffCheck = (src.cuffChecks ?? [])
+  const cuffChecks = (src.cuffChecks ?? [])
     .filter((c) => inPeriod(c.checkedAt) && isMine(c.performedByUserId))
-    .sort((a, b) => new Date(b.checkedAt).getTime() - new Date(a.checkedAt).getTime())[0];
+    .sort((a, b) => new Date(b.checkedAt).getTime() - new Date(a.checkedAt).getTime());
+  // Una medición con manómetro pesa más que un control de balón posterior sin valor.
+  const cuffCheck = cuffChecks.find((c) => c.pressure !== undefined) ?? cuffChecks[0];
 
   const recordsIn = <T extends { timestamp: string; performedByUserId?: string }>(records: T[]) =>
     records.filter((r) => inPeriod(r.timestamp) && isMine(r.performedByUserId));

@@ -17,8 +17,14 @@ export const cuffSummary = (c: CuffCheck) =>
     ? 'Balón testigo, sin medición'
     : `${c.pressure} cmH2O${c.adjustedPressure !== undefined ? ` → ${c.adjustedPressure} cmH2O` : ''}`;
 
+/** Cómo se corrigió la presión, según el valor final respecto del medido. */
+const cuffCorrection = (pressure: number, adjusted?: number) =>
+  adjusted === undefined || adjusted === pressure
+    ? ''
+    : `, se ${adjusted > pressure ? 'insufla' : 'desinsufla'} hasta ${adjusted} cmH2O`;
+
 /** Frase de la evolución: informa lo hecho, sin interpretar el valor. */
 export const cuffSentence = (c: CuffCheck) =>
   c.pressure === undefined
-    ? 'Se realiza control del balón testigo.'
-    : `Se realiza control de presión del manguito: ${c.pressure} cmH2O${c.adjustedPressure !== undefined ? `, se ajusta a ${c.adjustedPressure} cmH2O` : ''}.`;
+    ? 'Control de neumotaponamiento mediante balón testigo.'
+    : `Control manométrico de neumotaponamiento: ${c.pressure} cmH2O${cuffCorrection(c.pressure, c.adjustedPressure)}.`;
