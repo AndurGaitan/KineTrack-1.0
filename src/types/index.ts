@@ -795,6 +795,82 @@ export interface DashboardSummary {
   };
 }
 
+/** Vista ejecutiva: demanda asistencial y tránsito de los pacientes críticos en un período. */
+export interface ExecBySector {
+  total: number;
+  uci: number;
+  sala: number;
+  otro: number;
+}
+export interface ExecRatio {
+  num: number;
+  den: number;
+  calculable: boolean;
+  percentage: number | null;
+}
+export interface ExecutiveView {
+  periodo: { desde: string; hasta: string; dias: number };
+  pacientes: { unicos: ExecBySector; pacientesDia: ExecBySector };
+  soportes: { filas: Array<{ support: string; pacientesDia: ExecBySector; pacientes: number }>; diasConMasDeUnSoporte: number };
+  episodios: {
+    vigentes: Array<{ support: string; n: number }>;
+    iniciados: Array<{ support: string; n: number }>;
+    totalVigentes: number;
+    totalIniciados: number;
+  };
+  transiciones: { lista: Array<{ from: string; to: string; n: number }>; total: number; sinSoporteAnterior: number };
+  egresos: Array<{ reason: string; n: number }>;
+  prestaciones: {
+    total: number;
+    ktr: { total: number; desdeMonitorizacion: number; desdePrestacion: number };
+    ktm: { total: number };
+    otrasNoIncluidas: number;
+    porSector: Record<'uci' | 'sala' | 'otro', { ktr: number; ktm: number }>;
+  };
+  trayectoriaVmi: {
+    episodios: number;
+    pacientes: number;
+    pve: {
+      conPveRealizada: ExecRatio;
+      soloContraindicada: number;
+      sinDecisionRegistrada: number;
+      realizadas: number;
+      exitosas: number;
+      fallidas: number;
+      sinResultado: number;
+    };
+    extubacion: { conExtubacionRegistrada: ExecRatio; programadas: number; accidentales: number; sinClasificar: number };
+    sinExtubacionRegistrada: { continuanEnVmi: number; finalizaron: number; soporteSiguiente: Array<{ support: string; n: number }> };
+    soportePosterior: Array<{ support: string; n: number }>;
+    resultado48h: {
+      programadas: number;
+      reintubadas: number;
+      sinReintubacion: number;
+      pendientes: number;
+      fallecidas: number;
+      derivadas: number;
+      reintubacion: ExecRatio;
+    };
+  };
+  movilizacion: {
+    calculable: boolean;
+    percentage: number | null;
+    episodiosVmi: number;
+    elegibles: number;
+    aTiempo: number;
+    tardia: number;
+    sinMovilizacion: number;
+    ventanaNoCumplida: number;
+  };
+  cobertura: {
+    seguimiento: { total: ExecRatio; uci: ExecRatio; sala: ExecRatio; otro: ExecRatio };
+    pveDiariaEnVmi: ExecRatio;
+    pesoIdealEnVmi: ExecRatio;
+    vtPorKgCalculado: ExecRatio;
+    porDia: Array<{ day: string; activos: number; conRegistro: number }>;
+  };
+}
+
 /** Comparación éxito / fracaso de la extubación (reintubación dentro de las 48 h). */
 export type CohortGroup = 'exito' | 'fracaso' | 'fallecido' | 'sin-seguimiento' | 'pendiente';
 export interface CohortRow {
