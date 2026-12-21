@@ -6,6 +6,7 @@ import { useApp } from '../contexts/AppContext';
 // keeping them here too would just duplicate the same destinations.
 const tabs = [
   { path: '/coordinator/decanulacion', label: 'Decanulación' },
+  { path: '/coordinator/ejecutiva', label: 'Ejecutiva' },
   { path: '/coordinator/informe', label: 'Informe' },
   { path: '/coordinator/reunion', label: 'Reunión' },
   { path: '/coordinator/sectors', label: 'Sectores' },

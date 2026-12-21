@@ -1,8 +1,13 @@
 import { apiFetch } from './client';
-import type { DashboardSummary, DecannulationBoard, ExtubationCohort, MonthlyReport, ReportIndicatorKey, ReportPlan, WeaningTests } from '../types';
+import type { DashboardSummary, DecannulationBoard, ExecutiveView, ExtubationCohort, MonthlyReport, ReportIndicatorKey, ReportPlan, WeaningTests } from '../types';
 
 export function getDecannulationBoard() {
   return apiFetch<DecannulationBoard>('/api/dashboard/decannulation');
+}
+
+/** `from` / `to`: días completos 'YYYY-MM-DD' (hora de Argentina). */
+export function getExecutiveView(from: string, to: string) {
+  return apiFetch<ExecutiveView>(`/api/dashboard/executive?from=${from}&to=${to}`);
 }
 
 export function getDashboardSummary(from: string, to: string) {
