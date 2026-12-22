@@ -44,6 +44,7 @@ import { BulkPrestacionPage } from './pages/coordinator/BulkPrestacionPage';
 import { StagePage } from './pages/coordinator/StagePage';
 import { MeetingViewPage } from './pages/coordinator/MeetingViewPage';
 import { ExecutiveViewPage } from './pages/coordinator/ExecutiveViewPage';
+import { CalendarsPage } from './pages/coordinator/CalendarsPage';
 import { QualityShadowPage } from './pages/coordinator/QualityShadowPage';
 import { ProtocolLibraryPage } from './pages/coordinator/ProtocolLibraryPage';
 import { UpdateNotice } from './components/UpdateNotice';
@@ -230,6 +231,9 @@ function AppRoutes() {
           </ProtectedRoute>} />
       <Route path="/coordinator/ejecutiva" element={<ProtectedRoute requireCoordinador>
             <ExecutiveViewPage />
+          </ProtectedRoute>} />
+      <Route path="/coordinator/calendarios" element={<ProtectedRoute requireCoordinador>
+            <CalendarsPage />
           </ProtectedRoute>} />
       <Route path="/coordinator/reunion" element={<ProtectedRoute requireCoordinador>
             <MeetingViewPage />

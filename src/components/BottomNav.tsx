@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { BedDoubleIcon, BellIcon, CalendarIcon, LayoutDashboardIcon } from 'lucide-react';
+import { BedDoubleIcon, BellIcon, CalendarDaysIcon, CalendarIcon, LayoutDashboardIcon } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { useInterconsults } from '../contexts/InterconsultsContext';
 
@@ -8,7 +8,10 @@ const baseTabs = [
   { path: '/coordinator/schedule', label: 'Cronograma', icon: CalendarIcon },
 ];
 
-const coordinadorOnlyTabs = [{ path: '/coordinator/dashboard', label: 'Dashboard', icon: LayoutDashboardIcon }];
+const coordinadorOnlyTabs = [
+  { path: '/coordinator/calendarios', label: 'Calendarios', icon: CalendarDaysIcon },
+  { path: '/coordinator/dashboard', label: 'Dashboard', icon: LayoutDashboardIcon },
+];
 
 /**
  * Fixed bottom tab bar. Every logged-in user gets Pacientes + Cronograma (this last one only from stage 2) —
